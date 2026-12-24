@@ -9,7 +9,7 @@ export interface Clue {
   label: string
   value: string
   match: Match
-  /** La réponse est plus grande ou plus petite que l'essai. */
+  /** Sens de la valeur à trouver par rapport à l'essai. */
   arrow?: 'up' | 'down'
 }
 
@@ -26,10 +26,7 @@ export function bodyPart({ id }: Technique): string {
   return wordsOf(id).map(w => BODY[root(w)]).find(Boolean) ?? 'Aucun'
 }
 
-export function sharedWords(guess: Technique, target: Technique): { word: string; shared: boolean }[] {
-  const wanted = wordsOf(target.id).map(root)
-  return wordsOf(guess.id).map(word => ({ word, shared: wanted.includes(root(word)) }))
-}
+const gokyoLabel = ({ gokyo }: Technique) => (gokyo ? `Groupe ${gokyo}` : 'Hors')
 
 const direction = (from: number, to: number) => (from === to ? undefined : to > from ? 'up' : 'down')
 
@@ -45,7 +42,7 @@ export function compare(guess: Technique, target: Technique): Clue[] {
     },
     {
       label: 'Gokyo',
-      value: guess.gokyo ? `Groupe ${guess.gokyo}` : 'Hors',
+      value: gokyoLabel(guess),
       match: guess.gokyo === target.gokyo ? 'good' : guess.gokyo && target.gokyo ? 'near' : 'bad',
       arrow: guess.gokyo && target.gokyo ? direction(guess.gokyo, target.gokyo) : undefined,
     },
@@ -66,11 +63,13 @@ export function compare(guess: Technique, target: Technique): Clue[] {
 const simplify = (text: string) =>
   text.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').replace(/barai/g, 'harai').replace(/koshi/g, 'goshi')
 
-/** Techniques dont le nom contient le texte tapé, sans tenir compte des tirets, espaces et accents. */
+/** Techniques dont le nom, ou un mot du nom, commence par le texte tapé. Tirets, espaces et accents ne comptent pas. */
 export function searchTechniques(text: string, excluded: readonly string[] = []): Technique[] {
   const query = simplify(text)
-  const rank = (t: Technique) => (simplify(t.id).startsWith(query) ? 0 : 1)
-  return TECHNIQUES.filter(t => !excluded.includes(t.id) && simplify(t.id).includes(query)).sort(
+  if (!query) return []
+  // Rang du mot à partir duquel le texte correspond : 0 pour le début du nom.
+  const rank = ({ id }: Technique) => wordsOf(id).findIndex((_, i, words) => simplify(words.slice(i).join('')).startsWith(query))
+  return TECHNIQUES.filter(t => !excluded.includes(t.id) && rank(t) >= 0).sort(
     (a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id),
   )
 }
@@ -108,50 +107,69 @@ export function randomTechnique(except?: string): Technique {
   return others[Math.floor(Math.random() * others.length)]!
 }
 
-export interface Progress {
-  guesses: string[]
-  gaveUp: boolean
+/** Temps restant avant la prochaine technique du jour, au format 05:42:09. */
+export function timeToNextDay(now = new Date()): string {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  const seconds = Math.max(0, Math.ceil((midnight.getTime() - now.getTime()) / 1000))
+  return [seconds / 3600, (seconds / 60) % 60, seconds % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':')
 }
 
 const storageKey = (mode: GuessMode) => `guess_${mode}`
 
-export function loadDaily(mode: GuessMode, day = dayNumber()): Progress {
+/** Essais déjà faits aujourd'hui, du plus ancien au plus récent. */
+export function loadDaily(mode: GuessMode, day = dayNumber()): string[] {
   try {
-    const saved = JSON.parse(readStorage(storageKey(mode)) ?? '') as { day: number; guesses: string[]; gaveUp: boolean }
+    const saved = JSON.parse(readStorage(storageKey(mode)) ?? '') as { day: number; guesses: string[] }
     if (saved.day === day && Array.isArray(saved.guesses)) {
-      const known = saved.guesses.filter(id => TECHNIQUES.some(t => t.id === id))
-      return { guesses: known, gaveUp: saved.gaveUp === true }
+      return saved.guesses.filter(id => TECHNIQUES.some(t => t.id === id))
     }
   } catch {
     // rien d'enregistré, ou contenu illisible : nouvelle partie
   }
-  return { guesses: [], gaveUp: false }
+  return []
 }
 
-export function saveDaily(mode: GuessMode, progress: Progress, day = dayNumber()): void {
-  writeStorage(storageKey(mode), JSON.stringify({ day, ...progress }))
+export function saveDaily(mode: GuessMode, guesses: string[], day = dayNumber()): void {
+  writeStorage(storageKey(mode), JSON.stringify({ day, guesses }))
 }
 
 // ── Indices et partage ────────────────────────
 
-/** Aides débloquées au fil des essais ratés. */
-export function hintsFor(mode: GuessMode, target: Technique): { after: number; label: string; text: string }[] {
-  const { label, meaning } = FAMILIES[target.family]
-  const firstWord = { after: 7, label: 'Premier mot', text: techniqueName(wordsOf(target.id)[0]!) }
+export interface Hint {
+  /** Nombre d'essais qui débloque l'indice. */
+  after: number
+  facts: { label: string; value: string }[]
+}
+
+/** Trois indices par partie, que l'on choisit d'ouvrir ou non une fois débloqués. */
+export function hintsFor(mode: GuessMode, target: Technique): Hint[] {
+  const words = wordsOf(target.id)
+  const family = { label: 'Famille', value: FAMILIES[target.family].label }
+  const firstWord = { label: 'Premier mot', value: techniqueName(words[0]!) }
   return mode === 'indices'
-    ? [{ after: 4, label: 'Description', text: target.description }, firstWord]
-    : [{ after: 3, label: 'Famille', text: `${label}, ${meaning}` }, { ...firstWord, after: 5 }]
+    ? [
+        { after: 4, facts: [family] },
+        { after: 6, facts: [{ label: 'Description', value: target.description }] },
+        { after: 8, facts: [firstWord] },
+      ]
+    : [
+        { after: 2, facts: [family, { label: 'Corps', value: bodyPart(target) }] },
+        { after: 3, facts: [{ label: 'Gokyo', value: gokyoLabel(target) }, { label: 'Mots', value: String(words.length) }] },
+        { after: 4, facts: [firstWord] },
+      ]
 }
 
 const SQUARES: Record<Match, string> = { good: '🟩', near: '🟧', bad: '🟥' }
 
-export function shareText(mode: GuessMode, target: Technique, { guesses, gaveUp }: Progress, daily: boolean): string {
+export function shareText(mode: GuessMode, target: Technique, guesses: string[], daily: boolean): string {
   const title = daily ? 'Technique du jour' : 'Devine la technique'
-  const count = `${guesses.length} essai${guesses.length > 1 ? 's' : ''}`
   const rows = guesses.map(id => {
     if (mode === 'description') return id === target.id ? '🟩' : '🟥'
     return compare(TECHNIQUES.find(t => t.id === id)!, target).map(c => SQUARES[c.match]).join('')
   })
-  const grid = rows.join(mode === 'description' ? '' : '\n')
-  return [`🥋 ShareJudo, ${title} (${mode})`, gaveUp ? 'Pas trouvée cette fois' : `Trouvée en ${count}`, grid].filter(Boolean).join('\n')
+  return [
+    `🥋 ShareJudo, ${title} (${mode})`,
+    `Trouvée en ${guesses.length} essai${guesses.length > 1 ? 's' : ''}`,
+    rows.join(mode === 'description' ? '' : '\n'),
+  ].join('\n')
 }

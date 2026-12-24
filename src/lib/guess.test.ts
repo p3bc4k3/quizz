@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TECHNIQUES, WORDS, wordsOf } from '../data/techniques'
-import { compare, dailyTechnique, loadDaily, saveDaily, searchTechniques, sharedWords, shareText } from './guess'
+import { bodyPart, compare, dailyTechnique, hintsFor, loadDaily, saveDaily, searchTechniques, shareText, timeToNextDay } from './guess'
 
 const find = (id: string) => TECHNIQUES.find(t => t.id === id)!
 const matches = (a: string, b: string) => compare(find(a), find(b)).map(c => c.match)
@@ -37,8 +37,7 @@ describe('compare', () => {
     expect(compare(find('kesa-gatame'), find('uchi-mata'))[1]?.arrow).toBeUndefined()
   })
   it('reconnaît deux écritures d’un même mot', () => {
-    expect(sharedWords(find('koshi-guruma'), find('o-goshi'))[0]?.shared).toBe(true)
-    expect(sharedWords(find('de-ashi-barai'), find('harai-goshi'))[2]?.shared).toBe(true)
+    expect(bodyPart(find('koshi-guruma'))).toBe(bodyPart(find('o-goshi')))
   })
 })
 
@@ -47,6 +46,12 @@ describe('recherche', () => {
     expect(searchTechniques('O soto g')[0]?.id).toBe('o-soto-gari')
     expect(searchTechniques('de ashi harai')[0]?.id).toBe('de-ashi-barai')
     expect(searchTechniques('uchi mata', ['uchi-mata'])).toEqual([])
+  })
+  it('ne propose rien sans texte, et cherche au début des mots', () => {
+    expect(searchTechniques('')).toEqual([])
+    expect(searchTechniques(' -')).toEqual([])
+    expect(searchTechniques('mata').map(t => t.id)).toContain('uchi-mata')
+    expect(searchTechniques('ata')).toEqual([])
   })
 })
 
@@ -63,15 +68,29 @@ describe('technique du jour', () => {
     expect(nextCycle).not.toEqual(seen)
   })
   it('garde les essais du jour et repart de zéro le lendemain', () => {
-    saveDaily('indices', { guesses: ['o-goshi'], gaveUp: false }, 100)
-    expect(loadDaily('indices', 100).guesses).toEqual(['o-goshi'])
-    expect(loadDaily('indices', 101).guesses).toEqual([])
-    expect(loadDaily('description', 100).guesses).toEqual([])
+    saveDaily('indices', ['o-goshi'], 100)
+    expect(loadDaily('indices', 100)).toEqual(['o-goshi'])
+    expect(loadDaily('indices', 101)).toEqual([])
+    expect(loadDaily('description', 100)).toEqual([])
   })
 })
 
+it('débloque trois indices, sans jamais donner le nom complet', () => {
+  for (const t of TECHNIQUES) {
+    for (const [mode, after] of [['indices', [4, 6, 8]], ['description', [2, 3, 4]]] as const) {
+      const hints = hintsFor(mode, t)
+      expect(hints.map(h => h.after)).toEqual(after)
+      expect(hints.flatMap(h => h.facts).filter(f => f.value.toLowerCase().includes(t.id))).toEqual([])
+    }
+  }
+})
+
+it('compte le temps jusqu’à minuit', () => {
+  expect(timeToNextDay(new Date(2026, 11, 24, 18, 17, 51))).toBe('05:42:09')
+})
+
 it('partage les essais sans donner la réponse', () => {
-  const text = shareText('indices', find('uchi-mata'), { guesses: ['o-soto-gari', 'uchi-mata'], gaveUp: false }, true)
+  const text = shareText('indices', find('uchi-mata'), ['o-soto-gari', 'uchi-mata'], true)
   expect(text).toContain('Trouvée en 2 essais')
   expect(text).toContain('🟩🟧🟥🟥\n🟩🟩🟩🟩')
   expect(text.toLowerCase()).not.toContain('mata')

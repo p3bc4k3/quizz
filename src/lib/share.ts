@@ -8,6 +8,11 @@ export async function share(text: string, url = window.location.origin): Promise
       if (e instanceof Error && e.name === 'AbortError') return ''
     }
   }
+  return copy(text, url)
+}
+
+/** Copie le texte et l'adresse du site. Renvoie le message à afficher. */
+export async function copy(text: string, url = window.location.origin): Promise<string> {
   try {
     await navigator.clipboard.writeText(`${text}\n${url}`)
     return 'Score copié : colle-le où tu veux.'

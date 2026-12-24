@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { FAMILIES, TECHNIQUES, techniqueName, WORDS } from '../data/techniques'
+import { FAMILIES, TECHNIQUES, techniqueName, WORDS, wordsOf } from '../data/techniques'
 import type { Technique } from '../data/techniques'
 import {
-  compare, dailyTechnique, hintsFor, loadDaily, randomTechnique, saveDaily, searchTechniques, sharedWords, shareText,
+  compare, dailyTechnique, dayNumber, hintsFor, loadDaily, randomTechnique, saveDaily, searchTechniques, shareText, timeToNextDay,
 } from '../lib/guess'
-import type { Clue, GuessMode, Progress } from '../lib/guess'
+import type { Clue, GuessMode, Hint } from '../lib/guess'
 import { Link, useSearchParams } from '../lib/router'
-import { share } from '../lib/share'
+import { copy, share } from '../lib/share'
 import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 import { Heading } from '../ui/Layout'
@@ -15,8 +15,12 @@ const MODES: { id: GuessMode; label: string }[] = [
   { id: 'indices', label: 'Indices' },
   { id: 'description', label: 'Description' },
 ]
+const COLUMNS = ['Technique', 'Famille', 'Gokyo', 'Corps', 'Mots']
 const ARROWS = { up: 'up', down: 'fall' } as const
-const MATCH_LABELS = { good: 'juste', near: 'proche', bad: 'faux' }
+const MATCH_ICONS = { good: 'check', near: 'near', bad: 'x' } as const
+const MATCH_LABELS = { good: 'identique', near: 'proche', bad: 'différent' }
+/** Temps laissé pour voir les cases du dernier essai avant l'écran de victoire. */
+const WIN_DELAY: Record<GuessMode, number> = { indices: 1600, description: 700 }
 
 /** /devine?mode=indices ou /devine?mode=description */
 export function GuessPage() {
@@ -41,6 +45,7 @@ export function GuessPage() {
         target={target ?? dailyTechnique(mode)}
         daily={!target}
         onNext={current => setFree({ mode, target: randomTechnique(current) })}
+        onDaily={() => setFree(undefined)}
       />
     </main>
   )
@@ -53,54 +58,49 @@ interface RoundProps {
   onNext: (currentId: string) => void
 }
 
-function Round({ mode, target, daily, onNext }: RoundProps) {
-  const [progress, setProgress] = useState<Progress>(() => (daily ? loadDaily(mode) : { guesses: [], gaveUp: false }))
-  const { guesses, gaveUp } = progress
+function Round({ onDaily, ...round }: RoundProps & { onDaily: () => void }) {
+  const { mode, target, daily, onNext } = round
+  const [guesses, setGuesses] = useState(() => (daily ? loadDaily(mode) : []))
   const found = guesses.includes(target.id)
-  const over = found || gaveUp
-  const hints = hintsFor(mode, target)
-  const nextHint = hints.find(h => guesses.length < h.after)
+  const [won, setWon] = useState(found)
+  useEffect(() => {
+    if (!found || won) return
+    const timer = setTimeout(() => setWon(true), WIN_DELAY[mode])
+    return () => clearTimeout(timer)
+  }, [found, won, mode])
 
-  function update(next: Progress) {
-    setProgress(next)
+  function add(id: string) {
+    const next = [...guesses, id]
+    setGuesses(next)
     if (daily) saveDaily(mode, next)
   }
 
   return (
     <>
-      {mode === 'description' && !over && (
-        <blockquote className="card clue-text">{target.description}</blockquote>
-      )}
-
-      {over ? (
-        <Answer {...{ mode, target, daily, progress, found, onNext }} />
+      {won ? (
+        <Victory {...round} guesses={guesses} />
       ) : (
         <>
-          <Search excluded={guesses} onPick={id => update({ guesses: [...guesses, id], gaveUp: false })} />
-          {hints.filter(h => guesses.length >= h.after).map(h => (
-            <p key={h.label} className="card hint"><b>{h.label}</b>{h.text}</p>
-          ))}
-          {guesses.length === 0 ? (
-            <Help mode={mode} />
-          ) : (
-            nextHint && (
-              <p className="note centered">
-                Prochaine aide dans {nextHint.after - guesses.length} essai{nextHint.after - guesses.length > 1 ? 's' : ''}
-              </p>
-            )
-          )}
+          {mode === 'description' && <blockquote className="card clue-text">{target.description}</blockquote>}
+          {guesses.length > 0 && <Hints hints={hintsFor(mode, target)} tries={guesses.length} />}
+          {!found && <Search excluded={guesses} onPick={add} />}
         </>
       )}
 
-      <ol className="guesses" aria-live="polite" aria-label="Tes essais">
-        {[...guesses].reverse().map(id => (
-          <Guess key={id} guess={TECHNIQUES.find(t => t.id === id)!} target={target} mode={mode} />
-        ))}
-      </ol>
+      {guesses.length > 0 ? (
+        <Tries mode={mode} target={target} guesses={guesses} />
+      ) : (
+        <>
+          {daily && (
+            <p className="note centered">Technique d’hier : <b>{techniqueName(dailyTechnique(mode, dayNumber() - 1).id)}</b></p>
+          )}
+          <Help mode={mode} />
+        </>
+      )}
 
-      {!over && guesses.length > 0 && (
-        <button type="button" className="btn btn-quiet" onClick={() => update({ guesses, gaveUp: true })}>
-          Voir la réponse
+      {!won && (
+        <button type="button" className="btn btn-quiet" onClick={() => (daily ? onNext(target.id) : onDaily())}>
+          {daily ? 'Jouer sans limite' : 'Revenir à la technique du jour'}
         </button>
       )}
     </>
@@ -109,14 +109,11 @@ function Round({ mode, target, daily, onNext }: RoundProps) {
 
 function Search({ excluded, onPick }: { excluded: string[]; onPick: (id: string) => void }) {
   const [text, setText] = useState('')
-  const [open, setOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
-  const results = open || text ? searchTechniques(text, excluded) : []
+  const results = searchTechniques(text, excluded)
 
   function pick(id: string) {
     setText('')
-    setOpen(false)
-    input.current?.blur() // ferme le clavier pour montrer le résultat
     onPick(id)
   }
 
@@ -126,7 +123,7 @@ function Search({ excluded, onPick }: { excluded: string[]; onPick: (id: string)
       role="search"
       onSubmit={e => {
         e.preventDefault()
-        if (text && results[0]) pick(results[0].id)
+        if (results[0]) pick(results[0].id)
       }}
     >
       <input
@@ -134,19 +131,26 @@ function Search({ excluded, onPick }: { excluded: string[]; onPick: (id: string)
         className="field"
         type="text"
         aria-label="Nom de la technique"
-        placeholder="Tape ou choisis une technique"
+        placeholder="Tape un nom de technique"
         autoComplete="off"
         autoCorrect="off"
         spellcheck={false}
         value={text}
-        onFocus={() => setOpen(true)}
         onInput={e => setText(e.currentTarget.value)}
       />
-      {(open || text) && (
+      {text.trim() && (
         <ul className="results">
           {results.map(t => (
             <li key={t.id}>
-              <button type="button" onClick={() => pick(t.id)}>{techniqueName(t.id)}</button>
+              <button
+                type="button"
+                onClick={() => {
+                  input.current?.blur() // ferme le clavier pour montrer le résultat
+                  pick(t.id)
+                }}
+              >
+                {techniqueName(t.id)}
+              </button>
             </li>
           ))}
           {results.length === 0 && <li className="note">Aucune technique ne correspond.</li>}
@@ -156,38 +160,79 @@ function Search({ excluded, onPick }: { excluded: string[]; onPick: (id: string)
   )
 }
 
-function Guess({ guess, target, mode }: { guess: Technique; target: Technique; mode: GuessMode }) {
-  const correct = guess.id === target.id
+/** Compte à rebours, puis indices que l'on ouvre seulement si on le souhaite. */
+function Hints({ hints, tries }: { hints: Hint[]; tries: number }) {
+  const [shown, setShown] = useState<number>()
+  const wait = hints[0]!.after - tries
+  if (wait > 0) return <p className="hint-count">Indice dans {wait} essai{wait > 1 ? 's' : ''}</p>
+  if (shown === undefined) {
+    return (
+      <button type="button" className="btn btn-secondary hint-open" onClick={() => setShown(0)}>
+        <Icon name="open" size={20} />
+        Voir un indice
+      </button>
+    )
+  }
   return (
-    <li className="card guess">
-      <p className="words">
-        <span className="sr-only">{techniqueName(guess.id)}, {correct ? 'trouvé' : 'raté'}. </span>
-        {sharedWords(guess, target).map(({ word, shared }) => (
-          <span key={word} className={shared ? 'word good' : 'word'}>
-            {word}
-            <small>{WORDS[word]}</small>
-          </span>
+    <section className="card hints" aria-label="Indices">
+      <div className="hint-tabs">
+        {hints.map(({ after }, i) => (
+          <button key={after} type="button" className="hint-tab" aria-pressed={shown === i} disabled={tries < after} onClick={() => setShown(i)}>
+            <Icon name={tries < after ? 'lock' : 'open'} size={16} />
+            Indice {i + 1}
+            {tries < after && <span className="sr-only">, dans {after - tries} essais</span>}
+          </button>
         ))}
-      </p>
-      {mode === 'indices' && (
-        <ul className="clues">
-          {compare(guess, target).map(clue => <ClueTile key={clue.label} clue={clue} />)}
-        </ul>
-      )}
-    </li>
+        <button type="button" className="hint-tab hint-close" aria-label="Fermer les indices" onClick={() => setShown(undefined)}>
+          <Icon name="x" size={18} />
+        </button>
+      </div>
+      <dl className="facts">
+        {hints[shown]!.facts.map(({ label, value }) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+    </section>
   )
 }
 
-function ClueTile({ clue: { label, value, match, arrow } }: { clue: Clue }) {
+function Tries({ mode, target, guesses }: { mode: GuessMode; target: Technique; guesses: string[] }) {
+  const newestFirst = [...guesses].reverse().map(id => TECHNIQUES.find(t => t.id === id)!)
+  if (mode === 'description') {
+    return (
+      <ul className="tries" aria-live="polite" aria-label="Techniques essayées">
+        {newestFirst.map(t => (
+          <li key={t.id} className={t.id === target.id ? 'try good' : 'try bad'}>{techniqueName(t.id)}</li>
+        ))}
+      </ul>
+    )
+  }
   return (
-    <li className={`clue ${match}`}>
-      <small>{label}</small>
-      <b>{value}</b>
-      <Icon name={arrow ? ARROWS[arrow] : (match === 'good' ? 'check' : match === 'near' ? 'near' : 'x')} size={18} />
+    <table className="board" aria-label="Techniques essayées">
+      <thead>
+        <tr>{COLUMNS.map(name => <th key={name} scope="col">{name}</th>)}</tr>
+      </thead>
+      <tbody aria-live="polite">
+        {newestFirst.map(t => (
+          <tr key={t.id} className="guess">
+            <th scope="row">{techniqueName(t.id)}</th>
+            {compare(t, target).map(clue => <ClueTile key={clue.label} clue={clue} />)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function ClueTile({ clue: { value, match, arrow } }: { clue: Clue }) {
+  return (
+    <td className={`clue ${match}`}>
+      {value}
+      <Icon name={arrow ? ARROWS[arrow] : MATCH_ICONS[match]} size={16} />
       <span className="sr-only">
-        {MATCH_LABELS[match]}{arrow && (arrow === 'up' ? ', la réponse est plus grande' : ', la réponse est plus petite')}
+        , {MATCH_LABELS[match]}{arrow && (arrow === 'up' ? ', il faut plus' : ', il faut moins')}
       </span>
-    </li>
+    </td>
   )
 }
 
@@ -197,55 +242,75 @@ function Help({ mode }: { mode: GuessMode }) {
       <h2>Comment jouer</h2>
       {mode === 'indices' ? (
         <ul className="legend">
-          <li><span className="dot good"><Icon name="check" size={16} /></span>C’est la même chose que la réponse.</li>
-          <li><span className="dot near"><Icon name="near" size={16} /></span>Tu es proche : même genre de travail, ou jambe et pied par exemple.</li>
-          <li><span className="dot bad"><Icon name="x" size={16} /></span>Ce n’est pas ça.</li>
-          <li><span className="dot"><Icon name="up" size={16} /></span>La réponse a un groupe du Gokyo plus élevé, ou plus de mots.</li>
+          <li><span className="dot good"><Icon name="check" size={16} /></span>Pareil que la technique à trouver.</li>
+          <li><span className="dot near"><Icon name="near" size={16} /></span>Proche : même genre de travail, ou jambe et pied par exemple.</li>
+          <li><span className="dot bad"><Icon name="x" size={16} /></span>Différent de la technique à trouver.</li>
+          <li><span className="dot"><Icon name="up" size={16} /></span>Il faut un groupe du Gokyo plus élevé, ou plus de mots.</li>
           <li>Gokyo : les 40 projections rangées en cinq groupes. Corps : la partie du corps citée dans le nom.</li>
         </ul>
       ) : (
-        <p className="note">Lis la description et retrouve la technique. Les mots de ton essai deviennent verts s’ils sont dans la réponse.</p>
+        <p className="note">Lis la description et retrouve le nom de la technique.</p>
       )}
-      <p className="note">Essais illimités. Des aides arrivent si tu cherches longtemps.</p>
+      <p className="note">Tu joues jusqu’à ce que tu trouves, avec autant d’essais que tu veux. Des indices se débloquent en chemin.</p>
     </section>
   )
 }
 
-function Answer({ mode, target, daily, progress, found, onNext }: RoundProps & { progress: Progress; found: boolean }) {
+function Victory({ mode, target, daily, guesses, onNext }: RoundProps & { guesses: string[] }) {
   const [notice, setNotice] = useState('')
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     window.scrollTo(0, 0)
     title.current?.focus({ preventScroll: true })
   }, [])
-  const count = progress.guesses.length
+  const count = guesses.length
   const family = FAMILIES[target.family]
+  const other = MODES.find(m => m.id !== mode)!
+  const result = shareText(mode, target, guesses, daily)
 
   return (
     <>
       <div className="result-head pop">
-        <Figure look={{ figure: 'champion', belt: 'black' }} mood={found ? 'happy' : 'calm'} size={150} />
-        <p className="note">{found ? `Trouvée en ${count} essai${count > 1 ? 's' : ''} !` : 'La réponse était'}</p>
-        <h1 ref={title} tabIndex={-1}>{techniqueName(target.id)}</h1>
-        <p>{target.meaning}</p>
+        <Figure look={{ figure: 'champion', belt: 'black' }} mood="happy" size={150} />
+        <h1 ref={title} tabIndex={-1}>Victoire !</h1>
+        <p>Tu as deviné <b className="is-ok">{techniqueName(target.id)}</b> en {count} essai{count > 1 ? 's' : ''}.</p>
       </div>
       <section className="card">
+        <p className="words">
+          {wordsOf(target.id).map(word => (
+            <span key={word} className="word">{word}<small>{WORDS[word]}</small></span>
+          ))}
+        </p>
         <p>{target.description}</p>
         <p className="note">
           {family.label}, {family.meaning}. {target.gokyo ? `Groupe ${target.gokyo} du Gokyo.` : 'Ne fait pas partie du Gokyo.'} À travailler avec ton professeur.
         </p>
       </section>
+      {daily && <Countdown />}
       <div className="stack">
+        <div className="row">
+          <button type="button" className="btn btn-secondary" onClick={async () => setNotice(await share(result))}>
+            <Icon name="share" size={20} />
+            Partager
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={async () => setNotice(await copy(result))}>Copier</button>
+        </div>
+        <p className="note centered" role="status">{notice}</p>
         <button type="button" className="btn btn-primary" onClick={() => onNext(target.id)}>
           <Icon name="play" size={20} />
-          Une autre technique
+          {daily ? 'Jouer sans limite' : 'Une autre technique'}
         </button>
-        <button type="button" className="btn btn-secondary" onClick={async () => setNotice(await share(shareText(mode, target, progress, daily)))}>
-          <Icon name="share" size={20} />
-          Partager
-        </button>
-        <p className="note centered" role="status">{notice || (daily ? 'Nouvelle technique du jour demain.' : '')}</p>
+        <Link className="btn btn-secondary" to={`/devine?mode=${other.id}`}>Passer au mode {other.label}</Link>
       </div>
     </>
   )
+}
+
+function Countdown() {
+  const [left, setLeft] = useState(() => timeToNextDay())
+  useEffect(() => {
+    const timer = setInterval(() => setLeft(timeToNextDay()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return <p className="note centered">Prochaine technique du jour dans <b className="countdown">{left}</b></p>
 }
