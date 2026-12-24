@@ -1,5 +1,6 @@
 import type { ComponentType } from 'preact'
 import { Redirect, Router, useNavigation } from './lib/router'
+import { FichePage } from './pages/FichePage'
 import { GradesPage } from './pages/GradesPage'
 import { GuessPage } from './pages/GuessPage'
 import { HomePage } from './pages/HomePage'
@@ -22,6 +23,7 @@ const PAGES: Record<string, ComponentType> = {
   '/result': ResultPage,
   '/devine': GuessPage,
   '/revision': RevisionPage,
+  '/fiche': FichePage,
   '/progres': ProgressPage,
   '/plus': MorePage,
 }

@@ -36,7 +36,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
       },
     }),
-    staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'devine', 'revision', 'progres', 'plus']),
+    staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'devine', 'revision', 'fiche', 'progres', 'plus']),
   ],
   base: '/',
   // Les images restent des fichiers : intégrées au code, elles l'alourdiraient au démarrage.

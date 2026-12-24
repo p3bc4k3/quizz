@@ -32,9 +32,9 @@ export const histoire: Question[] = [
   {
     id: 'h04',
     text: 'Que signifie le mot "judo" en japonais ?',
-    options: ['La voie de la force', 'La voie souple', 'La voie du combat', 'La voie du silence'],
+    options: ['La voie de la force', 'La voie de la souplesse', 'La voie du combat', 'La voie du silence'],
     correctIndex: 1,
-    explanation: '"Ju" signifie souple/doux et "Do" signifie voie/chemin. Le judo est donc "la voie souple".',
+    explanation: '"Ju" signifie souplesse et "Do" signifie voie/chemin. Le judo est donc "la voie de la souplesse".',
     category: Category.HISTOIRE,
     level: Level.DEBUTANT,
   },
