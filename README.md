@@ -8,13 +8,16 @@ Mini-site mobile-first pour le **Comité Départemental de Judo de l'Hérault (C
 
 ## Fonctionnalités
 
-- 60 questions sur 6 thèmes (histoire, code moral, règles du dojo, grades, vocabulaire japonais, arbitrage)
+- 260 questions : 7 thèmes et un programme des grades (8 ceintures, accès par code du club)
 - 3 niveaux : Débutant · Intermédiaire · Confirmé
-- 3 modes : Quiz rapide · Par thème · Par niveau
+- Partie mélangée en une touche (5, 10 ou 20 questions), ou réglée par thème, niveau et longueur
+- Devine la technique : par indices comparés ou par description, avec une technique du jour et des parties libres
+- Thème clair ou sombre, figurines originales dans un univers samouraï
+- Progression enregistrée sur l'appareil : points, niveaux, jours d'affilée, badges et questions à revoir (règles dans `src/lib/progress.ts`)
 - Correction immédiate avec explication
 - Score en temps réel + résultat final avec message motivant
 - Partage du score via API native (Web Share) ou copie dans le presse-papiers
-- 6 fiches de révision consultables avant le quiz
+- 7 fiches de révision consultables avant le quiz
 - PWA installable (offline ready)
 - Mobile-first, accessible, sans backend ni connexion
 
@@ -24,7 +27,7 @@ Mini-site mobile-first pour le **Comité Départemental de Judo de l'Hérault (C
 
 ### Prérequis
 
-- Node.js ≥ 18
+- Node.js ≥ 22
 - npm ≥ 9
 
 ### Démarrer en développement
@@ -144,18 +147,14 @@ public/
     favicon.svg    ← Favicon SVG (déjà fourni)
 ```
 
-Le logo dans le header est actuellement un emoji 🥋. Pour le remplacer par le vrai logo CD34, modifie [`src/components/Header.tsx`](src/components/Header.tsx) :
-
-```tsx
-// Remplacer la ligne avec l'emoji par :
-<img src="/icons/icon-192.png" alt="CD34" width={36} height={36} style={{ borderRadius: 6 }} />
-```
+Les figurines sont modélisées en 3D dans [`scripts/figurines`](scripts/figurines/README.md) et le décor de l'accueil dans [`src/ui/Scene.tsx`](src/ui/Scene.tsx).
+Les couleurs sont réunies en haut de [`src/index.css`](src/index.css).
 
 ---
 
 ## Ajouter / modifier des questions
 
-Toutes les questions sont dans [`src/data/questions.ts`](src/data/questions.ts).
+Les questions sont rangées par thème dans [`src/data/questions/`](src/data/questions/). Après un ajout, lance `npm test` : le format de chaque question est contrôlé (identifiant unique, quatre réponses différentes, explication présente). Les réponses sont mélangées à chaque partie : n'écris pas « réponse A » dans une explication.
 
 Structure d'une question :
 
@@ -175,6 +174,7 @@ Structure d'une question :
 | Enum | Affichage |
 |---|---|
 | `Category.HISTOIRE` | Histoire du judo |
+| `Category.HISTOIRE_FRANCE` | Judo en France |
 | `Category.CODE_MORAL` | Code moral |
 | `Category.REGLES_DOJO` | Règles du dojo |
 | `Category.GRADES_CEINTURES` | Grades et ceintures |
@@ -187,31 +187,16 @@ Structure d'une question :
 
 ```
 src/
-  components/
-    Header.tsx          Bandeau en-tête
-    ProgressBar.tsx     Barre de progression
-    QuizCard.tsx        Carte question + réponses
-    ScoreResult.tsx     Résultat final + partage
+  components/KofiButton.tsx   Soutien au projet
   data/
-    questions.ts        60 questions + sélecteurs
-    revisionCards.ts    6 fiches de révision
-  pages/
-    HomePage.tsx        Accueil + sélection du mode
-    QuizPage.tsx        Déroulement du quiz
-    RevisionPage.tsx    Fiches de révision (accordéon)
-    ResultPage.tsx      Score final
-  types/
-    quiz.ts             Types TypeScript + enums + labels
-  App.tsx               Routing
-  main.tsx              Point d'entrée + PWA
-  index.css             Variables CSS + styles globaux
-public/
-  manifest.json         PWA manifest
-  _redirects            Netlify SPA routing
-  icons/                Logos et icônes
-index.html
-vite.config.ts
-vercel.json             Vercel SPA routing
+    questions/                260 questions, un fichier par thème
+    revisionCards.ts          7 fiches de révision
+    techniques.ts             54 techniques : famille, Gokyo, traduction, description
+    themes.ts                 Thèmes et ceintures : contenu, couleur, figurine
+  lib/                        Tirage, comparaison des techniques, navigation, partage, stockage
+  pages/                      Un fichier par écran
+  types/quiz.ts               Types partagés
+  ui/                         Figurines, ceintures, icônes, décor, onglets
 ```
 
 ---
@@ -220,11 +205,9 @@ vercel.json             Vercel SPA routing
 
 | Outil | Version |
 |---|---|
-| React | 19 |
+| Preact | 11 |
 | Vite | 6 |
 | TypeScript | 5.7 (strict) |
-| Tailwind CSS | 4 |
-| react-router-dom | 7 |
 | vite-plugin-pwa | 0.21 |
 
 ---
