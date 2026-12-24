@@ -5,6 +5,10 @@ import { Belt } from './Belt'
 import { CountUp } from './CountUp'
 import { Icon } from './Icon'
 
+const BADGE_IMAGES = import.meta.glob<string>('../assets/badges/*.webp', { eager: true, import: 'default' })
+/** Visuel d'un badge, modélisé dans scripts/figurines/badges.js. */
+export const badgeImage = (id: string): string | undefined => BADGE_IMAGES[`../assets/badges/${id}.webp`]
+
 /** Barre de progression, de 0 à 1. `from` : valeur de départ de l'animation. */
 export function Bar({ value, from = 0 }: { value: number; from?: number }) {
   return <span className="bar" aria-hidden="true"><i style={`--from:${from};--to:${value}`} /></span>
@@ -19,7 +23,7 @@ export function BadgeTile({ badge, value }: { badge: Badge; value: number }) {
   const earned = value >= badge.target
   return (
     <li className={earned ? 'badge earned' : 'badge'}>
-      <span className="medal"><Icon name={badge.icon} size={26} /></span>
+      <img alt="" src={badgeImage(badge.id)} width={224} height={224} />
       <b>{badge.label}</b>
       <small>{badge.goal}</small>
       {earned ? <small className="is-ok">Obtenu</small> : <small>{value} sur {badge.target}</small>}
@@ -45,7 +49,10 @@ export function GainCard({ gain }: { gain: Gain }) {
       <Bar value={after.ratio} from={levelUp ? 0 : before.ratio} />
       {gain.streak > 1 && <p className="gain-line"><Icon name="flame" size={20} />{gain.streak} jours d’affilée</p>}
       {BADGES.filter(b => gain.badges.includes(b.id)).map(b => (
-        <p key={b.id} className="gain-line new-badge"><Icon name={b.icon} size={20} />Nouveau badge : <b>{b.label}</b></p>
+        <p key={b.id} className="new-badge">
+          <img alt="" src={badgeImage(b.id)} width={224} height={224} />
+          <span>Nouveau badge : <b>{b.label}</b><small>{b.goal}</small></span>
+        </p>
       ))}
     </section>
   )

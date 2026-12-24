@@ -298,7 +298,7 @@ function Victory({ mode, scope, target, daily, guesses, gain, onNext }: RoundPro
     <>
       <Petals count={22} burst />
       <div className="result-head">
-        <Figure look={{ figure: 'champion', belt: 'black' }} mood="happy" size={150} live />
+        <Figure look={{ figure: 'champion', belt: 'black' }} mood="joy" size={150} live />
         <h1 ref={title} tabIndex={-1}>Victoire !</h1>
         <p>Tu as deviné <b className="is-ok">{techniqueName(target.id)}</b> en {count} essai{count > 1 ? 's' : ''}.</p>
       </div>

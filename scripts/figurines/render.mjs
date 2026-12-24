@@ -8,21 +8,27 @@ import { chromium } from 'playwright'
 const here = dirname(fileURLToPath(import.meta.url))
 const out = join(here, '../../src/assets/figurines')
 
+const badges = join(here, '../../src/assets/badges')
+
+const CHARACTERS = ['samourai', 'judoka', 'sensei', 'calligraphe', 'arbitre', 'ronin', 'moine', 'champion']
+/** Tenues utilisées par le site. */
+const LOOKS = [
+  'samourai-black', 'judoka-white', 'judoka-black', 'sensei-black', 'calligraphe-yellow',
+  'arbitre-white', 'ronin-orange', 'moine-blue', 'champion-black',
+]
 const IDS = [
-  // Une figurine par thème, avec ses trois humeurs
-  ...[
-    'samourai-black', 'judoka-white', 'judoka-black', 'sensei-black', 'calligraphe-yellow',
-    'arbitre-white', 'ronin-orange', 'moine-blue', 'champion-black',
-  ].flatMap(look => ['calm', 'happy', 'sad'].map(mood => `${look}-${mood}`)),
-  // Ceintures du programme des grades
-  ...['yellow', 'orange', 'green', 'blue', 'brown'].map(belt => `judoka-${belt}-calm`),
+  ...LOOKS.map(look => `${look}-calm`),
+  ...CHARACTERS,
+  ...LOOKS.map(look => `${look}-body`),
+  // Ceintures du programme des grades et des niveaux
+  ...['yellow', 'orange', 'green', 'blue', 'brown'].map(belt => `judoka-${belt}-body`),
   // Écran de résultat, selon le score
-  'samourai-orange-happy', 'samourai-yellow-happy', 'samourai-white-calm',
+  ...['orange', 'yellow', 'white'].map(belt => `samourai-${belt}-body`),
   'torii',
 ]
 
 const bundle = await build({
-  entryPoints: [join(here, 'scene.js')], bundle: true, write: false, format: 'iife', globalName: 'Figurines',
+  stdin: { contents: "export * from './scene.js'; export * from './badges.js'", resolveDir: here }, bundle: true, write: false, format: 'iife', globalName: 'Figurines',
 })
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
@@ -30,13 +36,17 @@ const browser = await chromium.launch({
 })
 const page = await browser.newPage()
 await page.addScriptTag({ content: bundle.outputFiles[0].text })
-mkdirSync(out, { recursive: true })
+for (const folder of [out, badges]) mkdirSync(folder, { recursive: true })
 let total = 0
-for (const id of IDS) {
-  const url = await page.evaluate(name => Figurines.render(name), id)
+function save(folder, id, url) {
   const image = Buffer.from(url.split(',')[1], 'base64')
   total += image.length
-  writeFileSync(join(out, `${id}.webp`), image)
+  writeFileSync(join(folder, `${id}.webp`), image)
 }
+for (const id of IDS) save(out, id, await page.evaluate(name => Figurines.render(name), id))
+save(out, 'medal', await page.evaluate(() => Figurines.renderMedal()))
+const badgeIds = await page.evaluate(() => Figurines.BADGE_IDS)
+for (const id of badgeIds) save(badges, id, await page.evaluate(name => Figurines.renderBadge(name), id))
+console.log('Repères CSS (%) :', JSON.stringify(await page.evaluate(() => Figurines.anchors())))
 await browser.close()
-console.log(`${IDS.length} images, ${Math.round(total / 1024)} Ko`)
+console.log(`${IDS.length + badgeIds.length + 1} images, ${Math.round(total / 1024)} Ko`)

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { Link, Redirect, useNavigation } from '../lib/router'
-import { MAIN_LOOK } from '../data/themes'
+import { getTheme, MAIN_LOOK } from '../data/themes'
 import { readProgress } from '../lib/progress'
 import type { Gain } from '../lib/progress'
 import { share } from '../lib/share'
@@ -20,8 +20,6 @@ export const MESSAGES: { min: number; belt: BeltColor; title: string; body: stri
   { min: 0, belt: 'white', title: 'Continue, tu progresses !', body: 'Chaque champion a commencé par la ceinture blanche.' },
 ]
 
-export const moodOf = (pct: number) => (pct >= 40 ? 'happy' : 'calm')
-
 function formatDuration(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / 1000))
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
@@ -40,6 +38,8 @@ export function ResultPage() {
   // Une partie « À revoir » se rejoue tant qu'il reste des questions ratées.
   const again = config.review ? { ...config, ...(review > 0 ? { count: Math.min(review, 10) } : { review: false, count: 10 }) } : config
   const message = MESSAGES.find(m => pct >= m.min)!
+  // Le personnage du thème joué ; sinon le samouraï, dont la ceinture suit le score.
+  const look = getTheme(config.themeId)?.look ?? { ...MAIN_LOOK, belt: message.belt }
   const subject = describeConfig(config)
   const duration = formatDuration(session.finishedAt - session.startedAt)
 
@@ -50,9 +50,9 @@ export function ResultPage() {
 
   return (
     <main className="screen fade-in">
-      {moodOf(pct) === 'happy' && <Petals count={22} burst />}
+      {pct >= 40 && <Petals count={22} burst />}
       <div className="result-head">
-        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={moodOf(pct)} live />
+        <Figure look={look} mood="joy" live medal={pct === 100} />
         <h1>{message.title}</h1>
         <p>{message.body}</p>
       </div>

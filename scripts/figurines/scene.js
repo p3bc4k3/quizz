@@ -18,12 +18,12 @@ const WHITE = '#F4F2EE'
 const SILVER = '#E9E8ED'
 
 // ── Outils de modelage ────────────────────────
-const plastic = (color, extra) =>
+export const plastic = (color, extra) =>
   new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.25, ...extra })
-const cloth = color => plastic(color, { roughness: 0.75, clearcoat: 0.12 })
-const metal = color => plastic(color, { metalness: 0.5, roughness: 0.26 })
+export const cloth = color => plastic(color, { roughness: 0.75, clearcoat: 0.12 })
+export const metal = color => plastic(color, { metalness: 0.5, roughness: 0.26 })
 
-function mesh(geometry, material, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1]) {
+export function mesh(geometry, material, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1]) {
   const m = new THREE.Mesh(geometry, material)
   m.position.set(...position)
   m.rotation.set(...rotation)
@@ -33,7 +33,7 @@ function mesh(geometry, material, position = [0, 0, 0], rotation = [0, 0, 0], sc
 }
 
 /** Bloc arrondi (superellipsoïde). `swell(x, y, z)` gonfle la surface, en coordonnées de -1 à 1. */
-function blob([rx, ry, rz], power = 2, swell) {
+export function blob([rx, ry, rz], power = 2, swell) {
   const g = new THREE.SphereGeometry(1, swell ? 220 : 72, swell ? 160 : 48)
   const p = g.attributes.position
   for (let i = 0; i < p.count; i++) {
@@ -46,16 +46,16 @@ function blob([rx, ry, rz], power = 2, swell) {
   g.computeVertexNormals()
   return g
 }
-const ball = r => new THREE.SphereGeometry(r, 40, 28)
-const box = (x, y, z, r = 0.04) => new RoundedBoxGeometry(x, y, z, 5, r)
+export const ball = r => new THREE.SphereGeometry(r, 40, 28)
+export const box = (x, y, z, r = 0.04) => new RoundedBoxGeometry(x, y, z, 5, r)
 /** Passage doux de 0 (en a) à 1 (en b) ; a peut être plus grand que b. */
-const step = (a, b, v) => {
+export const step = (a, b, v) => {
   const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1)
   return t * t * (3 - 2 * t)
 }
-const tube = (points, r) =>
+export const tube = (points, r) =>
   new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 60, r, 14)
-const lathe = (points, start = 0, length = Math.PI * 2) =>
+export const lathe = (points, start = 0, length = Math.PI * 2) =>
   new THREE.LatheGeometry(points.map(p => new THREE.Vector2(...p)), 96, start, length)
 
 const HEAD = [1.06, 0.94, 0.94]
@@ -77,7 +77,7 @@ const shell = (material, thickness, mask) =>
 const fringe = color =>
   shell(plastic(color), 0.07, (x, y, z) => step(0.3, 0.4, y + step(0.2, -0.3, z) * 0.95 + step(0.72, 0.98, Math.abs(x)) * 0.35))
 
-function helmet(bowl, rim, plate) {
+export function helmet(bowl, rim, plate) {
   const g = new THREE.Group()
   g.add(shell(plastic(bowl), 0.16, (x, y, z) => step(0.26, 0.36, y + step(0.1, -0.4, z) * 0.6)))
   for (const x of [-0.62, 0, 0.62]) {
@@ -123,24 +123,25 @@ function armour(color) {
     for (let i = -10; i <= 10; i++) pts.push([i * 0.047, y, bodyZ(i * 0.047 / 1.13, BODY_Y + (y - BODY_Y) / 1.13) * 1.13 + 0.015])
     g.add(mesh(tube(pts, 0.026), plastic(GOLD)))
   }
-  for (const s of [-1, 1]) {
-    const sode = new THREE.Group()
-    sode.add(mesh(box(0.46, 0.44, 0.46, 0.18), plastic(color)))
-    for (const y of [-0.09, 0.08]) sode.add(mesh(box(0.49, 0.06, 0.49, 0.029), plastic(GOLD), [0, y, 0]))
-    sode.position.set(s * 0.7, 1.06, 0.02)
-    sode.rotation.z = s * 0.5
-    g.add(sode)
-  }
   return g
 }
 
+/** Épaulière d'armure, posée sur le haut du bras (repère de l'épaule). */
+function shoulder(color) {
+  const sode = new THREE.Group()
+  sode.add(mesh(box(0.46, 0.44, 0.46, 0.18), plastic(color)))
+  for (const y of [-0.09, 0.08]) sode.add(mesh(box(0.49, 0.06, 0.49, 0.029), plastic(GOLD), [0, y, 0]))
+  return sode
+}
+
 // ── Personnages ───────────────────────────────
-// `head` est placé dans le repère de la tête, `gear` dans celui du sol.
+// `head` est placé dans le repère de la tête, `gear` dans celui du sol, `held` dans celui de la main.
 const CHARACTERS = {
   samourai: {
     skin: '#F0BE92', jacket: '#28356E', lapel: WHITE, trousers: '#1F2850',
     head: () => [helmet(RED, '#8A1A14', GOLD)],
     gear: () => [armour(RED)],
+    shoulder: () => shoulder(RED),
   },
   judoka: {
     skin: '#B87A4C', jacket: WHITE, lapel: '#DEDBD3', trousers: WHITE,
@@ -177,14 +178,14 @@ const CHARACTERS = {
       }),
       mesh(ball(0.075), plastic(GOLD), [0.64, 0.66, 0.78]),
     ],
-    gear: () => {
+    held: () => {
       const brush = new THREE.Group()
       brush.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.85, 20), plastic('#A9662E')))
       brush.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 20), metal(GOLD), [0, 0.42, 0]))
       brush.add(mesh(blob([0.085, 0.2, 0.085], 2, (x, y) => 1 - 0.4 * step(0.2, 1, y)), plastic(INK), [0, 0.6, 0]))
-      brush.position.set(0.96, 0.78, 0.3)
+      brush.position.set(0.06, 0.12, 0.12)
       brush.rotation.z = -0.22
-      return [brush]
+      return brush
     },
   },
   arbitre: {
@@ -195,7 +196,7 @@ const CHARACTERS = {
       mesh(new THREE.TorusGeometry(0.5, 0.055, 14, 60), metal(GOLD), [0, 0.86, -0.04], [Math.PI / 2 - 0.1, 0, 0], [1, 0.86, 1]),
       ...[-1, 1].map(s => mesh(tube([[s * 0.5, 0.86, 0.1], [s * 1.04, 0.3, 0.28], [s * 1.02, -0.3, 0.3], [s * 0.5, -0.84, 0.3]], 0.032), plastic(RED))),
     ],
-    gear: () => {
+    held: () => {
       const fan = new THREE.Group()
       fan.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.7, 20), metal(GOLD), [0, -0.1, 0]))
       for (const [x, y, r] of [[-0.17, 0.42, 0.23], [0.17, 0.42, 0.23], [0, 0.68, 0.23]]) {
@@ -203,9 +204,9 @@ const CHARACTERS = {
         fan.add(mesh(blob([r, r, 0.075]), plastic('#19181F'), [x, y, 0]))
       }
       fan.add(mesh(blob([0.13, 0.13, 0.05]), plastic(RED), [0, 0.52, 0.08]))
-      fan.position.set(0.98, 0.68, 0.32)
+      fan.position.set(0.08, 0.02, 0.14)
       fan.rotation.z = -0.15
-      return [fan]
+      return fan
     },
   },
   ronin: {
@@ -250,7 +251,7 @@ const CHARACTERS = {
   },
 }
 
-function starGeometry(r) {
+export function starGeometry(r) {
   const s = new THREE.Shape()
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2
@@ -260,68 +261,115 @@ function starGeometry(r) {
   return new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelSize: 0.008, bevelThickness: 0.01 })
 }
 
+/** Visages : `calm`, `blink` (yeux fermés), `happy` (grand sourire) et `sad` (grimace). */
 function face(mood) {
-  const parts = []
+  const g = new THREE.Group()
   const black = plastic(INK, { roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 })
+  const line = (points, r) => mesh(tube(points.map(([x, y]) => [x, y, faceZ(x, y) + 0.015]), r), black)
+  const arc = (cx, cy, w, bend) => [-1, -0.5, 0, 0.5, 1].map(t => [cx + t * w, cy + (1 - t * t) * bend])
   for (const s of [-1, 1]) {
     const x = s * 0.43
-    parts.push(mesh(blob([0.15, 0.1, 0.05]), plastic('#E8694A', { transparent: true, opacity: 0.45 }), [s * 0.7, -0.3, faceZ(0.7, 0.3) - 0.025], [0, s * 0.5, 0]))
-    if (mood === 'happy') {
-      const arc = [-1, -0.5, 0, 0.5, 1].map(t => [x + t * 0.16, -0.12 + (1 - t * t) * 0.16, faceZ(x + t * 0.16, -0.05) + 0.02])
-      parts.push(mesh(tube(arc, 0.042), black))
+    g.add(mesh(blob([0.15, 0.1, 0.05]), plastic('#E8694A', { transparent: true, opacity: mood === 'calm' || mood === 'blink' ? 0.45 : 0.6 }), [s * 0.7, -0.3, faceZ(0.7, 0.3) - 0.025], [0, s * 0.5, 0]))
+    if (mood === 'happy') g.add(line(arc(x, -0.12, 0.17, 0.17), 0.045))
+    else if (mood === 'blink') g.add(line(arc(x, -0.04, 0.16, -0.06), 0.04))
+    else if (mood === 'sad') {
+      // Yeux plissés, en chevrons vers le nez
+      g.add(line([[x + s * 0.17, 0.09], [x + s * 0.02, 0.03], [x - s * 0.13, -0.05]], 0.042))
+      g.add(line([[x - s * 0.13, -0.05], [x + s * 0.02, -0.12], [x + s * 0.17, -0.16]], 0.042))
     } else {
-      parts.push(mesh(blob([0.17, 0.185, 0.09]), black, [x, -0.05, faceZ(x, -0.05) - 0.01], [0, s * 0.12, 0]))
-      parts.push(mesh(ball(0.042), new THREE.MeshBasicMaterial({ color: '#FFFFFF' }), [x + 0.055, 0.03, faceZ(x, 0) + 0.06]))
+      g.add(mesh(blob([0.17, 0.185, 0.09]), black, [x, -0.05, faceZ(x, -0.05) - 0.01], [0, s * 0.12, 0]))
+      g.add(mesh(ball(0.042), new THREE.MeshBasicMaterial({ color: '#FFFFFF' }), [x + 0.055, 0.03, faceZ(x, 0) + 0.06]))
     }
   }
   if (mood === 'happy') {
     const smile = new THREE.Shape()
-    smile.moveTo(-0.15, 0)
-    smile.quadraticCurveTo(0, -0.05, 0.15, 0)
-    smile.bezierCurveTo(0.13, -0.2, -0.13, -0.2, -0.15, 0)
-    parts.push(mesh(new THREE.ExtrudeGeometry(smile, { depth: 0.02, bevelSize: 0.015, bevelThickness: 0.015 }), plastic('#7A1F1A'), [0, -0.3, faceZ(0, -0.35) - 0.005]))
-  } else {
-    const bend = mood === 'sad' ? 0.07 : -0.06
-    const line = [-1, -0.5, 0, 0.5, 1].map(t => [t * 0.12, -0.36 + (1 - t * t) * bend, faceZ(0, -0.36) + 0.005])
-    parts.push(mesh(tube(line, 0.026), black))
-  }
-  return parts
+    smile.moveTo(-0.21, 0)
+    smile.quadraticCurveTo(0, -0.06, 0.21, 0)
+    smile.bezierCurveTo(0.19, -0.3, -0.19, -0.3, -0.21, 0)
+    const z = faceZ(0, -0.35)
+    g.add(mesh(new THREE.ExtrudeGeometry(smile, { depth: 0.02, bevelSize: 0.015, bevelThickness: 0.015 }), plastic('#7A1F1A'), [0, -0.27, z - 0.005]))
+    g.add(mesh(blob([0.1, 0.05, 0.02]), plastic('#F0705F'), [0, -0.44, z + 0.015]))
+  } else if (mood === 'sad') {
+    // Dents serrées
+    const z = faceZ(0, -0.4)
+    g.add(mesh(box(0.46, 0.21, 0.08, 0.039), black, [0, -0.41, z]))
+    for (const row of [-1, 1]) {
+      for (const i of [-1.5, -0.5, 0.5, 1.5]) g.add(mesh(box(0.088, 0.066, 0.05, 0.018), plastic('#FFFFFF'), [i * 0.096, -0.41 + row * 0.038, z + 0.028]))
+    }
+  } else g.add(line(arc(0, -0.36, 0.12, -0.06), 0.026))
+  return g
 }
 
-function buildFigure(name, belt, mood) {
+const SHOULDER = [0.52, 1.2, 0.05]
+/** Main et milieu de la manche, bras le long du corps puis levé vers le ciel. */
+const ARMS = {
+  down: { hand: [0.9, 0.66, 0.18], sleeve: [0.66, 0.96, 0.05], turn: [-0.25, 0, 0.55], length: 0.3, plate: [0.7, 1.06, 0.02], tilt: 0.5 },
+  up: { hand: [1.2, 1.98, 0.5], sleeve: [0.88, 1.5, 0.28], turn: [0.42, 0, 2.55], length: 0.56, plate: [0.76, 1.3, 0.2], tilt: 2.55 },
+}
+
+function arm(c, side, pose) {
+  const { hand, sleeve, turn, length, plate, tilt } = ARMS[pose]
+  const g = new THREE.Group()
+  g.add(mesh(new THREE.CapsuleGeometry(0.215, length, 14, 32), cloth(c.jacket), sleeve, turn))
+  g.add(mesh(ball(0.19), plastic(c.skin), hand))
+  if (c.shoulder) {
+    const sode = c.shoulder()
+    sode.position.set(...plate)
+    sode.rotation.z = tilt
+    g.add(sode)
+  }
+  g.scale.x = side
+  // L'objet n'est pas retourné : il est tenu dans la main droite de l'image.
+  if (c.held && side === 1) {
+    const held = new THREE.Group()
+    held.position.set(...hand)
+    held.add(c.held())
+    if (pose === 'up') held.rotation.z = 0.3
+    g.add(held)
+  }
+  return g
+}
+
+/** Toutes les pièces d'une figurine, à montrer ensemble ou une par une. */
+function buildFigure(name, belt) {
   const c = CHARACTERS[name]
   const root = new THREE.Group()
   const head = new THREE.Group()
-  head.position.y = HEAD_Y
-  head.add(mesh(blob(HEAD, POWER), plastic(c.skin)), ...face(mood), ...c.head())
-  root.add(head)
+  head.add(mesh(blob(HEAD, POWER), plastic(c.skin)), ...c.head())
+  const faces = Object.fromEntries(['calm', 'blink', 'happy', 'sad'].map(mood => [mood, face(mood)]))
+  for (const g of [head, ...Object.values(faces)]) g.position.y = HEAD_Y
 
-  // Corps : veste, manches, pantalon, pieds
-  root.add(mesh(blob(BODY, 2.3), cloth(c.jacket), [0, BODY_Y, 0]))
-  root.add(mesh(blob([0.63, 0.24, 0.5], 2.3), cloth(c.jacket), [0, 0.52, 0]))
+  // Corps : veste, pantalon, pieds
+  const body = new THREE.Group()
+  body.add(mesh(blob(BODY, 2.3), cloth(c.jacket), [0, BODY_Y, 0]))
+  body.add(mesh(blob([0.63, 0.24, 0.5], 2.3), cloth(c.jacket), [0, 0.52, 0]))
   for (const s of [-1, 1]) {
-    root.add(mesh(new THREE.CapsuleGeometry(0.215, 0.3, 14, 32), cloth(c.jacket), [s * 0.66, 0.96, 0.05], [-0.25, 0, s * 0.55]))
-    root.add(mesh(ball(0.18), plastic(c.skin), [s * 0.9, 0.66, 0.18]))
-    root.add(mesh(new THREE.CapsuleGeometry(0.27, 0.16, 14, 36), cloth(c.trousers), [s * 0.28, 0.28, 0]))
-    root.add(mesh(blob([0.27, 0.16, 0.34], 2), plastic(c.skin), [s * 0.29, 0.13, 0.1]))
+    body.add(mesh(new THREE.CapsuleGeometry(0.27, 0.16, 14, 36), cloth(c.trousers), [s * 0.28, 0.28, 0]))
+    body.add(mesh(blob([0.27, 0.16, 0.34], 2), plastic(c.skin), [s * 0.29, 0.13, 0.1]))
     const lapel = [0, 0.25, 0.5, 0.75, 1].map(t => {
       const x = s * (0.3 - 0.4 * t)
       const y = 1.36 - 0.68 * t
       return [x, y, bodyZ(x, y) + (s > 0 ? 0.025 : 0.01)]
     })
-    root.add(mesh(tube(lapel, 0.075), cloth(c.lapel)))
+    body.add(mesh(tube(lapel, 0.075), cloth(c.lapel)))
   }
 
   // Ceinture nouée
   const color = plastic(BELTS[belt], { roughness: 0.6, clearcoat: 0.2 })
-  root.add(mesh(blob([0.66, 0.13, 0.54], 2.6), color, [0, 0.68, 0]))
-  root.add(mesh(box(0.26, 0.22, 0.18, 0.09), color, [0, 0.68, 0.55]))
-  for (const s of [-1, 1]) root.add(mesh(box(0.14, 0.4, 0.08, 0.039), color, [s * 0.13, 0.46, 0.56], [-0.12, 0, s * 0.42]))
+  body.add(mesh(blob([0.66, 0.13, 0.54], 2.6), color, [0, 0.68, 0]))
+  body.add(mesh(box(0.26, 0.22, 0.18, 0.09), color, [0, 0.68, 0.55]))
+  for (const s of [-1, 1]) body.add(mesh(box(0.14, 0.4, 0.08, 0.039), color, [s * 0.13, 0.46, 0.56], [-0.12, 0, s * 0.42]))
+  if (c.gear) body.add(...c.gear())
 
-  if (c.gear) root.add(...c.gear())
-  root.rotation.y = -0.3
-  return root
+  const parts = {
+    body, head, ...faces,
+    left: arm(c, -1, 'down'), right: arm(c, 1, 'down'), 'left-up': arm(c, -1, 'up'), 'right-up': arm(c, 1, 'up'),
+  }
+  root.add(...Object.values(parts))
+  root.rotation.y = TURN
+  return { root, parts }
 }
+const TURN = -0.3
 
 /** Ombre douce au sol, incluse dans l'image. */
 function groundShadow() {
@@ -342,7 +390,7 @@ function groundShadow() {
 }
 
 /** Portique torii du décor de l'accueil. */
-function buildTorii() {
+export function buildTorii() {
   const g = new THREE.Group()
   const red = plastic('#D2301F')
   const dark = plastic('#26222B')
@@ -370,13 +418,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap
 renderer.toneMapping = THREE.NeutralToneMapping
 const environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture
 
-/** Rend une figurine (`judoka-white-calm`) ou `torii`, et renvoie une image WebP en data URL. */
-export function render(id) {
-  const [name, belt, mood] = id.split('-')
-  const torii = name === 'torii'
-  const scene = new THREE.Scene()
-  scene.environment = environment
-  scene.environmentIntensity = 0.55
+function lights() {
   const key = new THREE.DirectionalLight('#FFF4E4', 2.5)
   key.position.set(-3, 6, 6)
   key.castShadow = true
@@ -386,21 +428,109 @@ export function render(id) {
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2 })
   const rim = new THREE.DirectionalLight('#BFD0FF', 1.6)
   rim.position.set(4, 3, -4)
-  scene.add(key, rim)
-  if (!torii) scene.add(groundShadow())
-  scene.add(torii ? buildTorii() : buildFigure(name, belt, mood))
+  return [key, rim]
+}
 
-  const camera = new THREE.PerspectiveCamera(20, WIDTH / HEIGHT, 0.1, 50)
-  camera.position.set(0, torii ? 2 : 2.5, torii ? 14 : 11.4)
-  camera.lookAt(0, torii ? 1.75 : 1.72, 0)
-  renderer.setSize(WIDTH, HEIGHT)
-  renderer.render(scene, camera)
+function newScene(...objects) {
+  const scene = new THREE.Scene()
+  scene.environment = environment
+  scene.environmentIntensity = 0.55
+  scene.add(...lights(), ...objects)
+  return scene
+}
 
+function newCamera(width, height, y, target, distance) {
+  const camera = new THREE.PerspectiveCamera(20, width / height, 0.1, 50)
+  camera.position.set(0, y, distance)
+  camera.lookAt(0, target, 0)
+  camera.updateMatrixWorld()
+  return camera
+}
+const figureCamera = () => newCamera(WIDTH, HEIGHT, 2.5, 1.72, 11.4)
+
+function canvas(width, height) {
   const out = document.createElement('canvas')
-  out.width = WIDTH
-  out.height = HEIGHT
+  out.width = width
+  out.height = height
   const ctx = out.getContext('2d')
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(renderer.domElement, 0, 0, WIDTH, HEIGHT)
+  return [out, ctx]
+}
+
+function draw(ctx, scene, camera, width, height, x = 0, y = 0) {
+  renderer.setSize(width, height)
+  renderer.render(scene, camera)
+  ctx.drawImage(renderer.domElement, x, y, width, height)
+}
+
+/** Image entière d'un objet centré, pour les badges et la médaille. */
+export function renderObject(object, size, { y = 0, distance = 7.4 } = {}) {
+  const [out, ctx] = canvas(size, size)
+  draw(ctx, newScene(object), newCamera(size, size, y + 0.7, y, distance), size, size)
+  return out.toDataURL('image/webp', 0.82)
+}
+
+// Pièce invisible : `ghost` garde son ombre portée, `mask` cache en plus ce qui est derrière elle.
+const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
+const mask = new THREE.MeshBasicMaterial({ colorWrite: false })
+
+function showOnly(parts, shown, masks, ghosts) {
+  for (const [name, part] of Object.entries(parts)) {
+    const cover = masks.includes(name) ? mask : ghosts.includes(name) ? ghost : undefined
+    part.visible = name === shown || cover !== undefined
+    part.traverse(m => {
+      if (!m.isMesh) return
+      m.userData.material ??= m.material
+      m.material = name === shown ? m.userData.material : (cover ?? m.userData.material)
+      m.renderOrder = name === shown ? 0 : -1
+    })
+  }
+}
+
+/** Cases de la planche d'un personnage : même ordre que CELLS dans src/ui/Figure.tsx. */
+const CELLS = ['head', 'calm', 'blink', 'happy', 'sad', 'left', 'right', 'left-up', 'right-up']
+const COLUMNS = 3
+
+/** `judoka-white-calm` : figurine entière (`joy` : bras levés, pour contrôle). `judoka-white-body` : corps seul. `judoka` : planche des pièces mobiles. */
+export function render(id) {
+  const [name, belt = 'black', kind = 'sheet'] = id.split('-')
+  if (name === 'torii') {
+    const [out, ctx] = canvas(WIDTH, HEIGHT)
+    draw(ctx, newScene(buildTorii()), newCamera(WIDTH, HEIGHT, 2, 1.75, 14), WIDTH, HEIGHT)
+    return out.toDataURL('image/webp', 0.8)
+  }
+  const { root, parts } = buildFigure(name, belt)
+  const camera = figureCamera()
+  if (kind === 'calm' || kind === 'joy') {
+    const shown = kind === 'joy' ? ['body', 'head', 'happy', 'left-up', 'right-up'] : ['body', 'head', 'calm', 'left', 'right']
+    for (const [part, group] of Object.entries(parts)) group.visible = shown.includes(part)
+    const [out, ctx] = canvas(WIDTH, HEIGHT)
+    draw(ctx, newScene(root, groundShadow()), camera, WIDTH, HEIGHT)
+    return out.toDataURL('image/webp', 0.8)
+  }
+  const scene = newScene(root)
+  if (kind === 'body') {
+    showOnly(parts, 'body', [], ['head', 'left', 'right'])
+    const [out, ctx] = canvas(WIDTH, HEIGHT)
+    draw(ctx, scene, camera, WIDTH, HEIGHT)
+    return out.toDataURL('image/webp', 0.8)
+  }
+  const [out, ctx] = canvas(WIDTH * COLUMNS, HEIGHT * Math.ceil(CELLS.length / COLUMNS))
+  CELLS.forEach((cell, i) => {
+    const isFace = cell in { calm: 1, blink: 1, happy: 1, sad: 1 }
+    showOnly(parts, cell, isFace ? ['head'] : ['body'], cell === 'left' || cell === 'right' ? ['head'] : [])
+    draw(ctx, scene, camera, WIDTH, HEIGHT, (i % COLUMNS) * WIDTH, Math.floor(i / COLUMNS) * HEIGHT)
+  })
   return out.toDataURL('image/webp', 0.8)
+}
+
+/** Position à l'écran, en pourcentage de l'image, des points utiles aux animations CSS. */
+export function anchors() {
+  const camera = figureCamera()
+  const at = (x, y, z) => {
+    const p = new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), TURN).project(camera)
+    return [(p.x + 1) * 50, (1 - p.y) * 50].map(v => Math.round(v * 10) / 10)
+  }
+  const [x, y, z] = SHOULDER
+  return { neck: at(0, 1.3, 0), left: at(-x, y, z), right: at(x, y, z), medal: at(0, 0.9, 0.62), collarLeft: at(-0.34, 1.36, 0.22), collarRight: at(0.34, 1.36, 0.22) }
 }
