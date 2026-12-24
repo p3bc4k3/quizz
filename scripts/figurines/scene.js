@@ -334,8 +334,8 @@ function gesture(c, name) {
   return g
 }
 
-/** Figurine entière dans une pose fixe, pour les fiches : un geste de l'arbitre, ou `rei`, le salut. */
-export function renderPose(name, belt, pose) {
+/** Figurine entière dans une pose fixe, rendue par fiches.py : un geste de l'arbitre, ou `rei`, le salut. */
+export function buildPose(name, belt, pose) {
   const { root, parts } = buildFigure(name, belt)
   const shown = ['body', 'head', pose === 'rei' ? 'blink' : 'calm', 'left', ...(pose === 'rei' ? ['right'] : [])]
   for (const [part, group] of Object.entries(parts)) group.visible = shown.includes(part)
@@ -350,10 +350,7 @@ export function renderPose(name, belt, pose) {
     root.add(bust)
     root.rotation.y = -0.75
   } else root.add(gesture(CHARACTERS[name], pose))
-  const [out, ctx] = canvas(WIDTH, HEIGHT)
-  const far = newCamera(WIDTH, HEIGHT, 2.5, 1.66, 13)
-  draw(ctx, newScene(root, groundShadow()), far, WIDTH, HEIGHT)
-  return out.toDataURL('image/webp', 0.8)
+  return root
 }
 
 function arm(c, side, pose) {

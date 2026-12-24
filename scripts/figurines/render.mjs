@@ -9,7 +9,6 @@ const here = dirname(fileURLToPath(import.meta.url))
 const out = join(here, '../../src/assets/figurines')
 
 const badges = join(here, '../../src/assets/badges')
-const fiches = join(here, '../../src/assets/fiches')
 
 const CHARACTERS = ['samourai', 'judoka', 'sensei', 'calligraphe', 'arbitre', 'ronin', 'moine', 'champion']
 /** Tenues utilisées par le site. */
@@ -29,7 +28,7 @@ const IDS = [
 ]
 
 const bundle = await build({
-  stdin: { contents: "export * from './scene.js'; export * from './badges.js'; export * from './fiches.js'", resolveDir: here }, bundle: true, write: false, format: 'iife', globalName: 'Figurines',
+  stdin: { contents: "export * from './scene.js'; export * from './badges.js'", resolveDir: here }, bundle: true, write: false, format: 'iife', globalName: 'Figurines',
 })
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
@@ -37,7 +36,7 @@ const browser = await chromium.launch({
 })
 const page = await browser.newPage()
 await page.addScriptTag({ content: bundle.outputFiles[0].text })
-for (const folder of [out, badges, fiches]) mkdirSync(folder, { recursive: true })
+for (const folder of [out, badges]) mkdirSync(folder, { recursive: true })
 let total = 0
 function save(folder, id, url) {
   const image = Buffer.from(url.split(',')[1], 'base64')
@@ -50,8 +49,6 @@ const badgeIds = await page.evaluate(() => Figurines.BADGE_IDS)
 for (const id of badgeIds) save(badges, id, await page.evaluate(name => Figurines.renderBadge(name), id))
 const tierIds = await page.evaluate(() => Figurines.TIER_IDS)
 for (const tier of tierIds) save(badges, `revers-${tier}`, await page.evaluate(name => Figurines.renderReverse(name), tier))
-const artIds = await page.evaluate(() => Figurines.ART_IDS)
-for (const id of artIds) save(fiches, id, await page.evaluate(name => Figurines.renderArt(name), id))
 console.log('Repères CSS (%) :', JSON.stringify(await page.evaluate(() => Figurines.anchors())))
 await browser.close()
-console.log(`${IDS.length + badgeIds.length + tierIds.length + artIds.length + 1} images, ${Math.round(total / 1024)} Ko`)
+console.log(`${IDS.length + badgeIds.length + tierIds.length + 1} images, ${Math.round(total / 1024)} Ko`)

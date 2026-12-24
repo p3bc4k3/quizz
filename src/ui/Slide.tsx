@@ -33,42 +33,44 @@ export function SlideContent({ slide, look, live }: { slide: Slide; look: Figure
     <>
       {!pictures && (
         <div className="slide-art" aria-hidden="true">
-          {kanji && <span className="kanji" lang="ja" style={`--signs:${kanji.length}`}>{kanji}</span>}
           {art ? <Art id={art} /> : <Figure look={look} live={live} mood="happy" />}
+          {kanji && <span className="kanji" lang="ja">{kanji}</span>}
         </div>
       )}
-      <header>
-        <h2>{title}</h2>
-        {sub && <p>{sub}</p>}
-      </header>
-      {numbers?.map(([value, label]) => <p key={value} className="panel number"><b>{value}</b>{label}</p>)}
-      {belts && (
-        <ul className="panel belts">
-          {belts.map(b => <li key={b.label}><Belt left={b.left} right={b.right} /><span><b>{b.label}</b>{b.sub && <small>{b.sub}</small>}</span></li>)}
-        </ul>
-      )}
-      {dates && (
-        <ol className="panel dates">
-          {dates.map(([year, event]) => <li key={year}><b>{year}</b><span>{event}</span></li>)}
-        </ol>
-      )}
-      {points && (
-        <List className={forbidden ? 'panel keys forbidden' : 'panel keys'}>
-          {points.map((point, i) => <li key={point}><i aria-hidden="true">{ordered ? i + 1 : <Icon name={forbidden ? 'x' : 'check'} size={14} />}</i>{point}</li>)}
-        </List>
-      )}
-      {words && (
-        <>
-          <div className="flips">{words.map(([word, meaning, k]) => <Flip key={word} word={word} meaning={meaning} kanji={k} />)}</div>
-          <p className="tip"><Icon name="redo" size={16} />Touche une carte pour la retourner</p>
-        </>
-      )}
-      {pictures && (
-        <ul className="pictures">
-          {pictures.map(([id, label, meaning]) => <li key={id}><Art id={id} /><b>{label}</b><small>{meaning}</small></li>)}
-        </ul>
-      )}
-      {text && <div className="panel text">{text.map(t => <p key={t}>{t}</p>)}</div>}
+      <div className="slide-body">
+        <header>
+          <h2>{title}</h2>
+          {sub && <p>{sub}</p>}
+        </header>
+        {numbers?.map(([value, label]) => <p key={value} className="number"><b>{value}</b>{label}</p>)}
+        {belts && (
+          <ul className="belts">
+            {belts.map(b => <li key={b.label}><Belt left={b.left} right={b.right} /><span><b>{b.label}</b>{b.sub && <small>{b.sub}</small>}</span></li>)}
+          </ul>
+        )}
+        {dates && (
+          <ol className="dates">
+            {dates.map(([year, event]) => <li key={year}><b>{year}</b>{event}</li>)}
+          </ol>
+        )}
+        {points && (
+          <List className={forbidden ? 'keys forbidden' : 'keys'}>
+            {points.map((point, i) => <li key={point}><i aria-hidden="true">{ordered ? i + 1 : <Icon name={forbidden ? 'x' : 'check'} size={13} />}</i>{point}</li>)}
+          </List>
+        )}
+        {words && (
+          <>
+            <div className="flips">{words.map(([word, meaning, k]) => <Flip key={word} word={word} meaning={meaning} kanji={k} />)}</div>
+            <p className="tip"><Icon name="redo" size={15} />Touche une carte pour la retourner</p>
+          </>
+        )}
+        {pictures && (
+          <ul className="pictures">
+            {pictures.map(([id, label, meaning]) => <li key={id}><span><Art id={id} /></span><b>{label}</b><small>{meaning}</small></li>)}
+          </ul>
+        )}
+        {text?.map(t => <p key={t} className="text">{t}</p>)}
+      </div>
     </>
   )
 }

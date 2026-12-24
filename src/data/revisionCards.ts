@@ -16,7 +16,7 @@ export const REVISION_CARDS: RevisionCard[] = [
         text: ['Kanō a fondé le Kōdōkan et a sélectionné les meilleures techniques en supprimant les plus dangereuses, pour créer un art martial sûr et éducatif.'],
       },
       {
-        title: 'Judo, « la voie souple »', art: 'pinceau',
+        title: 'La voie de la souplesse', sub: 'Le sens du mot « judo »', art: 'pinceau',
         words: [['Ju', 'Souplesse, adaptabilité', '柔'], ['Do', 'Voie, chemin de vie', '道']],
       },
       {
