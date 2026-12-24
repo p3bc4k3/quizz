@@ -1,5 +1,6 @@
 // Un objet 3D par badge, posé devant un médaillon. Les noms sont les identifiants de src/lib/progress.ts.
 import * as THREE from 'three'
+import { badgeTier } from '../../src/lib/badgeTier.ts'
 import { ball, blob, box, buildTorii, cloth, helmet, lathe, mesh, metal, plastic, renderObject, starGeometry, step, tube } from './scene.js'
 
 const RED = '#D2301F'
@@ -214,23 +215,36 @@ const THEME_COLORS = {
 }
 /** Cadre de bronze, d'argent ou d'or selon la difficulté ; les thèmes ont leur couleur. */
 const FRAMES = {
-  bronze: { rim: '#C47A3E', field: '#F3D9BF' },
-  silver: { rim: '#C3CAD6', field: '#D5E4F4' },
-  gold: { rim: '#F0AE2E', field: '#27356E' },
+  bronze: { rim: '#C47A3E', field: '#F3D9BF', relief: '#E0A070' },
+  silver: { rim: '#C3CAD6', field: '#D5E4F4', relief: '#EEF2F7' },
+  gold: { rim: '#F0AE2E', field: '#27356E', relief: '#FFD36B' },
 }
-const TIERS = {
-  'partie-1': 'bronze', 'jours-3': 'bronze', 'suite-5': 'bronze', 'devine-1': 'bronze',
-  'partie-25': 'silver', 'jours-7': 'silver', 'suite-10': 'silver', 'devine-10': 'silver', 'parfait-1': 'silver', 'revoir-10': 'silver',
-}
-
 export function renderBadge(id) {
   const theme = id.startsWith('theme-') && THEME_COLORS[id.slice(6)]
-  const { rim, field } = theme ? { rim: '#F0AE2E', field: theme } : FRAMES[TIERS[id] ?? 'gold']
+  const { rim, field } = theme ? { rim: '#F0AE2E', field: theme } : FRAMES[badgeTier(id)]
   const frame = group(
     mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.16, 96), plastic(field, { roughness: 0.7, clearcoat: 0.1 }), [0, 0, -1.05], [HALF, 0, 0]),
     ring(1.13, 0.12, metal(rim), [0, 0, -0.98]),
   )
   return renderObject(group(frame, place(OBJECTS[id](), [0, 0.02, 0], [0, 0, 0], 0.98)), 224)
+}
+
+/** Revers des badges d'un métal : un torii frappé dans la pièce, vu quand elle tourne. */
+export const TIER_IDS = Object.keys(FRAMES)
+export function renderReverse(tier) {
+  const { rim, relief } = FRAMES[tier]
+  const m = plastic(relief, { roughness: 0.35 })
+  const torii = group(
+    ...[-1, 1].map(s => mesh(box(0.17, 1.16, 0.14, 0.05), m, [s * 0.4, -0.2, 0], [0, 0, s * 0.05])),
+    mesh(box(1.22, 0.13, 0.14, 0.05), m, [0, 0.12, 0]),
+    mesh(box(0.15, 0.3, 0.12, 0.04), m, [0, 0.3, 0]),
+    slab([[-0.84, 0.62], [-0.4, 0.5], [0, 0.47], [0.4, 0.5], [0.84, 0.62], [0.74, 0.38], [0.4, 0.31], [0, 0.29], [-0.4, 0.31], [-0.74, 0.38]], 0.1, m, [0, 0.05, 0]),
+  )
+  return renderObject(group(
+    mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.16, 96), plastic(rim, { roughness: 0.5 }), [0, 0, -1.05], [HALF, 0, 0]),
+    ring(1.13, 0.12, metal(rim), [0, 0, -0.98]),
+    place(torii, [0, -0.02, -0.92], [0, 0, 0], 0.98),
+  ), 224)
 }
 
 /** Médaille d'or d'une partie sans faute, sans son ruban. */
