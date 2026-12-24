@@ -39,6 +39,8 @@ export default defineConfig({
     staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'devine', 'revision', 'progres', 'plus']),
   ],
   base: '/',
+  // Les images restent des fichiers : intégrées au code, elles l'alourdiraient au démarrage.
+  build: { assetsInlineLimit: file => (file.endsWith('.webp') ? false : undefined) },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

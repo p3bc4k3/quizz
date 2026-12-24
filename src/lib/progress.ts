@@ -3,7 +3,6 @@ import type { Theme } from '../data/themes'
 import { Level } from '../types/quiz'
 import type { Question } from '../types/quiz'
 import type { BeltColor } from '../ui/Belt'
-import type { IconName } from '../ui/Icon'
 import { dayNumber } from './guess'
 import { getPool } from './session'
 import { readStorage, writeStorage } from './storage'
@@ -170,7 +169,6 @@ export function themeProgress(theme: Theme, p: Progress) {
 
 export interface Badge {
   id: string
-  icon: IconName
   label: string
   /** Ce qu'il faut faire pour l'obtenir. */
   goal: string
@@ -179,25 +177,25 @@ export interface Badge {
 }
 
 export const BADGES: Badge[] = [
-  { id: 'partie-1', icon: 'play', label: 'Premier salut', goal: 'Terminer une partie', target: 1, value: p => p.games },
-  { id: 'partie-25', icon: 'play', label: 'Habitué du tatami', goal: 'Terminer 25 parties', target: 25, value: p => p.games },
-  { id: 'partie-100', icon: 'play', label: 'Pilier du dojo', goal: 'Terminer 100 parties', target: 100, value: p => p.games },
-  { id: 'jours-3', icon: 'flame', label: 'Trois jours', goal: 'Jouer 3 jours d’affilée', target: 3, value: p => p.bestStreak },
-  { id: 'jours-7', icon: 'flame', label: 'Une semaine', goal: 'Jouer 7 jours d’affilée', target: 7, value: p => p.bestStreak },
-  { id: 'jours-30', icon: 'flame', label: 'Un mois', goal: 'Jouer 30 jours d’affilée', target: 30, value: p => p.bestStreak },
-  { id: 'suite-5', icon: 'bolt', label: 'Bel enchaînement', goal: '5 bonnes réponses de suite', target: 5, value: p => p.bestRun },
-  { id: 'suite-10', icon: 'bolt', label: 'Sans hésiter', goal: '10 bonnes réponses de suite', target: 10, value: p => p.bestRun },
-  { id: 'suite-20', icon: 'bolt', label: 'Imbattable', goal: '20 bonnes réponses de suite', target: 20, value: p => p.bestRun },
-  { id: 'parfait-1', icon: 'star', label: 'Ippon', goal: 'Une partie sans faute', target: 1, value: p => p.perfect },
-  { id: 'parfait-10', icon: 'star', label: 'Dix ippons', goal: '10 parties sans faute', target: 10, value: p => p.perfect },
-  { id: 'revoir-10', icon: 'redo', label: 'Persévérant', goal: 'Réussir 10 questions ratées', target: 10, value: p => p.fixed },
-  { id: 'devine-1', icon: 'eye', label: 'Bon œil', goal: 'Deviner une technique', target: 1, value: p => p.guesses },
-  { id: 'devine-10', icon: 'eye', label: 'Œil du sensei', goal: 'Deviner 10 techniques', target: 10, value: p => p.guesses },
-  { id: 'devine-30', icon: 'eye', label: 'Mémoire du Kodokan', goal: 'Deviner 30 techniques', target: 30, value: p => p.guesses },
+  { id: 'partie-1', label: 'Premier salut', goal: 'Terminer une partie', target: 1, value: p => p.games },
+  { id: 'partie-25', label: 'Habitué du tatami', goal: 'Terminer 25 parties', target: 25, value: p => p.games },
+  { id: 'partie-100', label: 'Pilier du dojo', goal: 'Terminer 100 parties', target: 100, value: p => p.games },
+  { id: 'jours-3', label: 'Trois jours', goal: 'Jouer 3 jours d’affilée', target: 3, value: p => p.bestStreak },
+  { id: 'jours-7', label: 'Une semaine', goal: 'Jouer 7 jours d’affilée', target: 7, value: p => p.bestStreak },
+  { id: 'jours-30', label: 'Un mois', goal: 'Jouer 30 jours d’affilée', target: 30, value: p => p.bestStreak },
+  { id: 'suite-5', label: 'Bel enchaînement', goal: '5 bonnes réponses de suite', target: 5, value: p => p.bestRun },
+  { id: 'suite-10', label: 'Sans hésiter', goal: '10 bonnes réponses de suite', target: 10, value: p => p.bestRun },
+  { id: 'suite-20', label: 'Imbattable', goal: '20 bonnes réponses de suite', target: 20, value: p => p.bestRun },
+  { id: 'parfait-1', label: 'Ippon', goal: 'Une partie sans faute', target: 1, value: p => p.perfect },
+  { id: 'parfait-10', label: 'Dix ippons', goal: '10 parties sans faute', target: 10, value: p => p.perfect },
+  { id: 'revoir-10', label: 'Persévérant', goal: 'Réussir 10 questions ratées', target: 10, value: p => p.fixed },
+  { id: 'devine-1', label: 'Bon œil', goal: 'Deviner une technique', target: 1, value: p => p.guesses },
+  { id: 'devine-10', label: 'Œil du sensei', goal: 'Deviner 10 techniques', target: 10, value: p => p.guesses },
+  { id: 'devine-30', label: 'Mémoire du Kodokan', goal: 'Deviner 30 techniques', target: 30, value: p => p.guesses },
   ...THEMES.map((theme): Badge => {
     const target = Math.ceil(getPool({ themeId: theme.id }).length * THEME_GOAL)
     return {
-      id: `theme-${theme.id}`, icon: 'trophy', label: theme.label, goal: `Réussir ${target} questions du thème`, target,
+      id: `theme-${theme.id}`, label: theme.label, goal: `Réussir ${target} questions du thème`, target,
       value: p => themeProgress(theme, p).done,
     }
   }),

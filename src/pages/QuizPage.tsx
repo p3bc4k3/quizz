@@ -6,7 +6,7 @@ import { answerPoints, readProgress, recordAnswer, recordGame } from '../lib/pro
 import { buildSession } from '../lib/session'
 import { CATEGORY_LABELS } from '../types/quiz'
 import type { AnswerIndex, AnswerRecord, Question, QuizConfig } from '../types/quiz'
-import { Figure, preloadMoods } from '../ui/Figure'
+import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 import { Sparks } from '../ui/Sparks'
 
@@ -60,7 +60,6 @@ function Game({ config }: { config: QuizConfig }) {
   const look =
     (getTheme(config.themeId) ?? (question && themeOfCategory(question.category)))?.look ??
     (config.category ? BELT_LOOK : MAIN_LOOK)
-  useEffect(() => preloadMoods(look), [look])
 
   if (!question) return <Redirect to="/" />
 
@@ -81,6 +80,7 @@ function Game({ config }: { config: QuizConfig }) {
     navigate('/result', { state: { session, gain }, replace: true })
   }
 
+  const mood = !answer ? 'calm' : answer.isCorrect ? 'happy' : 'sad'
   const longText = question.explanation.length > 170
   const good = answers.filter(a => a.isCorrect).length
 
@@ -115,10 +115,12 @@ function Game({ config }: { config: QuizConfig }) {
       </div>
 
       <div className="stage" aria-live="polite">
-        {answer ? (
+        {/* La grande figurine réagit, puis laisse sa place à l'explication. */}
+        <Figure look={look} mood={mood} live className={answered ? 'leaving' : ''} />
+        {answer && (
           <div className={`feedback ${answer.isCorrect ? 'ok' : 'ko'} ${longText ? 'long' : ''}`}>
             {answer.isCorrect && <span className="points">+{answerPoints(question.level, run)} points</span>}
-            {!longText && <Figure look={look} mood={answer.isCorrect ? 'happy' : 'sad'} live />}
+            {!longText && <Figure look={look} mood={mood} live />}
             <div>
               <p className="feedback-title">
                 <Icon name={answer.isCorrect ? 'check' : 'x'} />
@@ -130,8 +132,6 @@ function Game({ config }: { config: QuizConfig }) {
               <p>{question.explanation}</p>
             </div>
           </div>
-        ) : (
-          <Figure look={look} live />
         )}
       </div>
 

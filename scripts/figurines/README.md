@@ -11,5 +11,11 @@ npx playwright install chromium
 node render.mjs
 ```
 
-Une image s'appelle `personnage-ceinture-humeur.webp`. Si le site a besoin d'une nouvelle
-combinaison, ajoute-la à la liste `IDS` de `render.mjs` : `npm test` signale celles qui manquent.
+Pour chaque personnage :
+
+- `personnage-ceinture-calm.webp` : figurine entière, pour les images fixes ;
+- `personnage-ceinture-body.webp` : corps seul ;
+- `personnage.webp` : planche des pièces mobiles (tête, visages, bras), animées par `src/index.css`.
+
+Si le site a besoin d'une nouvelle tenue, ajoute-la à `LOOKS` dans `render.mjs`. Les badges sont dans
+`badges.js`, un objet par identifiant de `src/lib/progress.ts`. `npm test` signale les images manquantes.
