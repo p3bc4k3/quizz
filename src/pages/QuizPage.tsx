@@ -1,209 +1,173 @@
-import { useMemo, useReducer, useEffect, useState, useRef } from 'react'
-import { useNavigate, useLocation, Navigate } from 'react-router-dom'
-import { Header } from '../components/Header'
-import { ProgressBar } from '../components/ProgressBar'
-import { QuizCard } from '../components/QuizCard'
-import { buildSession } from '../lib/session'
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { MAIN_LOOK, BELT_LOOK, getTheme, themeOfCategory } from '../data/themes'
 import { getRecentQuestions, rememberQuestion } from '../lib/recentQuestions'
-import type { QuizConfig, AnswerRecord, Question } from '../types/quiz'
+import { buildSession } from '../lib/session'
+import { CATEGORY_LABELS } from '../types/quiz'
+import type { AnswerIndex, AnswerRecord, Question, QuizConfig } from '../types/quiz'
+import { Figure } from '../ui/Figure'
+import { Icon } from '../ui/Icon'
 
-// ── State machine ─────────────────────────────────────────
-
-type QuizState =
-  | { phase: 'active'; currentIndex: number; answers: AnswerRecord[] }
-  | { phase: 'finished'; answers: AnswerRecord[] }
-
-type QuizAction =
-  | { type: 'ANSWER'; index: 0 | 1 | 2 | 3; question: Question }
-  | { type: 'NEXT'; totalQuestions: number }
-
-function quizReducer(state: QuizState, action: QuizAction): QuizState {
-  if (state.phase !== 'active') return state
-
-  switch (action.type) {
-    case 'ANSWER': {
-      const record: AnswerRecord = {
-        questionId: action.question.id,
-        selectedIndex: action.index,
-        isCorrect: action.index === action.question.correctIndex,
-      }
-      return { ...state, answers: [...state.answers, record] }
-    }
-    case 'NEXT': {
-      const nextIndex = state.currentIndex + 1
-      if (nextIndex >= action.totalQuestions) {
-        return { phase: 'finished', answers: state.answers }
-      }
-      return { ...state, currentIndex: nextIndex }
-    }
-  }
+interface GameState {
+  index: number
+  answers: AnswerRecord[]
 }
 
-// ── Component ─────────────────────────────────────────────
+type GameAction = { type: 'ANSWER'; choice: AnswerIndex; question: Question } | { type: 'NEXT' }
 
-function AbandonModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
-  return (
-    <div
-      style={{
-        position: 'fixed', inset: 0, zIndex: 100,
-        background: 'rgba(0,0,0,0.5)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '20px',
-      }}
-      onClick={(e) => { if (e.target === e.currentTarget) onCancel() }}
-    >
-      <div className="fade-in" style={{
-        background: '#fff',
-        borderRadius: 'var(--radius)',
-        padding: '28px 24px',
-        width: '100%',
-        maxWidth: 340,
-        boxShadow: 'var(--shadow-lg)',
-        textAlign: 'center',
-      }}>
-        <div style={{ fontSize: '2.5rem', marginBottom: 10 }}>🏳️</div>
-        <h2 style={{ margin: '0 0 8px', fontSize: '1.15rem', fontWeight: 900 }}>
-          Abandonner le quiz ?
-        </h2>
-        <p style={{ margin: '0 0 20px', color: 'var(--color-text-muted)', fontSize: '0.88rem', lineHeight: 1.55 }}>
-          Ta progression sera perdue. Tu pourras recommencer depuis l'accueil.
-        </p>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button
-            onClick={onCancel}
-            style={{
-              flex: 1, padding: '12px', borderRadius: 99,
-              border: '1.5px solid var(--color-border)',
-              background: '#fff', color: 'var(--color-text-muted)',
-              fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer',
-            }}
-          >
-            Continuer
-          </button>
-          <button
-            onClick={onConfirm}
-            style={{
-              flex: 1, padding: '12px', borderRadius: 99,
-              border: 'none',
-              background: 'var(--color-error)', color: '#fff',
-              fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer',
-            }}
-          >
-            Abandonner
-          </button>
-        </div>
-      </div>
-    </div>
-  )
+function gameReducer(state: GameState, action: GameAction): GameState {
+  const answered = state.answers.length > state.index
+  if (action.type === 'NEXT') return answered ? { ...state, index: state.index + 1 } : state
+  if (answered) return state // une seule réponse par question, même en cas de double touche
+  const { choice, question } = action
+  const record = { questionId: question.id, selectedIndex: choice, isCorrect: choice === question.correctIndex }
+  return { ...state, answers: [...state.answers, record] }
 }
 
 export function QuizPage() {
-  const location = useLocation()
+  const config = (useLocation().state as { config?: QuizConfig } | null)?.config
+  if (!config) return <Navigate to="/" replace />
+  return <Game config={{ ...config, count: config.count || 10 }} />
+}
+
+function Game({ config }: { config: QuizConfig }) {
   const navigate = useNavigate()
-  const [showAbandon, setShowAbandon] = useState(false)
+  const [questions] = useState(() => buildSession(config, getRecentQuestions()))
+  const [startedAt] = useState(() => Date.now())
+  const [{ index, answers }, dispatch] = useReducer(gameReducer, { index: 0, answers: [] })
+  const quitDialog = useRef<HTMLDialogElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const nextButton = useRef<HTMLButtonElement>(null)
 
-  const raw = location.state
-  if (!raw || typeof raw !== 'object' || !('config' in raw)) {
-    return <Navigate to="/" replace />
-  }
-  const config = (raw as { config: QuizConfig }).config
+  const question = questions[index]
+  const answer = answers[index]
+  const answered = answer !== undefined
 
-  // Stable shuffle — computed once on mount
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const questions = useMemo(() => buildSession(config, getRecentQuestions()), [])
-
-  const [state, dispatch] = useReducer(quizReducer, {
-    phase: 'active',
-    currentIndex: 0,
-    answers: [],
-  })
-
-  const startedAtRef = useRef(Date.now())
-  const [elapsed, setElapsed] = useState(0)
-
+  // Le clavier et les lecteurs d'écran suivent la partie : question, puis bouton Continuer.
   useEffect(() => {
-    const interval = setInterval(() => setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000)), 1000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    if (state.phase === 'finished') {
-      navigate('/result', {
-        state: {
-          session: {
-            config,
-            questions,
-            answers: state.answers,
-            startedAt: startedAtRef.current,
-            finishedAt: Date.now(),
-          },
-        },
-        replace: true,
-      })
+    if (answered) nextButton.current?.focus({ preventScroll: true })
+    else {
+      window.scrollTo(0, 0)
+      heading.current?.focus({ preventScroll: true })
     }
-  }, [state.phase, state.answers, config, questions, navigate])
+  }, [index, answered])
 
-  if (state.phase !== 'active') return null
+  if (!question) return <Navigate to="/" replace />
 
-  const currentQuestion = questions[state.currentIndex]
-  if (!currentQuestion) return null
+  function choose(choice: AnswerIndex) {
+    if (!question || answered) return
+    rememberQuestion(question.id)
+    dispatch({ type: 'ANSWER', choice, question })
+  }
+
+  function next() {
+    if (index + 1 < questions.length) {
+      dispatch({ type: 'NEXT' })
+      return
+    }
+    const session = { config, questions, answers, startedAt, finishedAt: Date.now() }
+    navigate('/result', { state: { session }, replace: true })
+  }
+
+  const look =
+    (getTheme(config.themeId) ?? themeOfCategory(question.category))?.look ??
+    (config.category ? BELT_LOOK : MAIN_LOOK)
+  const longText = question.explanation.length > 170
+  const good = answers.filter(a => a.isCorrect).length
 
   return (
-    <div className="page">
-      {showAbandon && (
-        <AbandonModal
-          onConfirm={() => navigate('/')}
-          onCancel={() => setShowAbandon(false)}
-        />
-      )}
-
-      <Header />
-      <ProgressBar current={state.currentIndex + 1} total={questions.length} />
-
-      {/* Live score + chrono */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        padding: '4px 16px 0',
-        fontSize: '0.8rem',
-        fontWeight: 700,
-        color: 'var(--color-text-muted)',
-      }}>
-        <span>⏱ {String(Math.floor(elapsed / 60)).padStart(2, '0')}:{String(elapsed % 60).padStart(2, '0')}</span>
-        <span>✅ {state.answers.filter(a => a.isCorrect).length} / {state.answers.length}</span>
-      </div>
-
-      <QuizCard
-        key={currentQuestion.id}
-        question={currentQuestion}
-        onAnswer={(idx) => {
-          rememberQuestion(currentQuestion.id)
-          dispatch({ type: 'ANSWER', index: idx, question: currentQuestion })
-        }}
-        onNext={() => dispatch({ type: 'NEXT', totalQuestions: questions.length })}
-        questionNumber={state.currentIndex + 1}
-        total={questions.length}
-      />
-
-      <div style={{ padding: '4px 16px 24px', textAlign: 'center' }}>
-        <button
-          onClick={() => setShowAbandon(true)}
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: 'var(--color-text-muted)',
-            fontSize: '0.82rem',
-            fontWeight: 600,
-            padding: '8px 16px',
-            minHeight: 44,
-          }}
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-error)' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-text-muted)' }}
-        >
-          Abandonner le quiz
+    <main className="screen game">
+      <div className="game-top">
+        <button type="button" className="icon-btn" aria-label="Quitter la partie" onClick={() => quitDialog.current?.showModal()}>
+          <Icon name="x" />
         </button>
+        <div
+          className="progress"
+          role="progressbar"
+          aria-label="Progression"
+          aria-valuemin={1}
+          aria-valuemax={questions.length}
+          aria-valuenow={index + 1}
+          aria-valuetext={`Question ${index + 1} sur ${questions.length}, ${good} bonnes réponses`}
+        >
+          {questions.map((q, i) => {
+            const past = answers[i]
+            return <span key={q.id} className={past ? (past.isCorrect ? 'ok' : 'ko') : i === index ? 'now' : ''} />
+          })}
+        </div>
+        <span className="game-count" aria-hidden="true">{index + 1}/{questions.length}</span>
       </div>
-    </div>
+
+      <div key={question.id} className="fade-in">
+        <p className="question-theme">{CATEGORY_LABELS[question.category]}</p>
+        <h1 ref={heading} tabIndex={-1} className={question.text.length > 75 ? 'question long' : 'question'}>
+          {question.text}
+        </h1>
+      </div>
+
+      <div className="stage" aria-live="polite">
+        {answer ? (
+          <div className={`feedback ${answer.isCorrect ? 'ok' : 'ko'} ${longText ? 'long' : ''}`}>
+            {!longText && <Figure look={look} mood={answer.isCorrect ? 'happy' : 'sad'} />}
+            <div>
+              <p className="feedback-title">
+                <Icon name={answer.isCorrect ? 'check' : 'x'} />
+                {answer.isCorrect ? 'Bonne réponse !' : 'Pas tout à fait'}
+              </p>
+              {!answer.isCorrect && (
+                <p className="sr-only">La bonne réponse : {question.options[question.correctIndex]}.</p>
+              )}
+              <p>{question.explanation}</p>
+            </div>
+          </div>
+        ) : (
+          <Figure look={look} />
+        )}
+      </div>
+
+      <div className="stack">
+        {question.options.map((option, i) => {
+          const isGood = answered && i === question.correctIndex
+          const isBad = answered && i === answer.selectedIndex && !isGood
+          return (
+            <button
+              key={option}
+              type="button"
+              className={`answer ${isGood ? 'good' : isBad ? 'bad' : answered ? 'other' : ''}`}
+              disabled={answered}
+              onClick={() => choose(i as AnswerIndex)}
+            >
+              <span className="letter">{'ABCD'[i]}</span>
+              <span className="label">{option}</span>
+              {isGood && <Icon name="check" />}
+              {isBad && <Icon name="x" />}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="game-foot">
+        {answered ? (
+          <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
+            {index + 1 < questions.length ? 'Continuer' : 'Voir mon résultat'}
+          </button>
+        ) : (
+          <p className="game-hint">Touche une réponse</p>
+        )}
+      </div>
+
+      <dialog ref={quitDialog} aria-labelledby="quit-title">
+        <h2 id="quit-title">Abandonner la partie ?</h2>
+        <p>Ta progression dans cette partie sera perdue.</p>
+        <div className="stack">
+          <button type="button" className="btn btn-primary" onClick={() => quitDialog.current?.close()}>
+            Reprendre
+          </button>
+          <button type="button" className="btn btn-danger" onClick={() => navigate('/')}>
+            Abandonner
+          </button>
+        </div>
+      </dialog>
+    </main>
   )
 }

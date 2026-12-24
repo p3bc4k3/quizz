@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#003087" />
+    <meta name="theme-color" content="#14141B" />
     <meta name="description" content="Quiz culture judo — histoire, valeurs, techniques et arbitrage" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,6 +11,14 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <script>
+      // Avant l'affichage, pour éviter un flash de la mauvaise couleur (même règle que lib/appearance.ts)
+      try {
+        var choice = localStorage.getItem('appearance')
+        var light = choice === 'light' || (choice !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches)
+        document.documentElement.dataset.theme = light ? 'light' : 'dark'
+      } catch (e) {}
+    </script>
     <title>Quiz Culture Judo</title>
   </head>
   <body>

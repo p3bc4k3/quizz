@@ -35,14 +35,15 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       },
     }),
-    staticRoutes(['revision', 'quiz', 'result']),
+    staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'revision', 'plus']),
   ],
   base: '/',
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/test-setup.ts'],
   },
 })

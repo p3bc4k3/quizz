@@ -1,9 +1,11 @@
 import { ALL_QUESTIONS } from '../data/questions'
-import { BELT_CATEGORIES, QuizMode } from '../types/quiz'
+import { getTheme, isInTheme } from '../data/themes'
+import { CATEGORY_LABELS, LEVEL_LABELS } from '../types/quiz'
 import type { AnswerIndex, Question, QuizConfig } from '../types/quiz'
 import { shuffle } from './random'
 
-const SESSION_SIZE = 10
+/** Formats proposés : rapide, classique, expert. */
+export const FORMATS = [5, 10, 20] as const
 
 function sameText(a: Question, b: Question): boolean {
   return a.text.trim().toLowerCase() === b.text.trim().toLowerCase()
@@ -34,22 +36,29 @@ export function shuffleOptions(question: Question): Question {
   }
 }
 
-export function getPool(config: QuizConfig): Question[] {
-  if (config.mode === QuizMode.BY_THEME && config.category) {
-    return ALL_QUESTIONS.filter(q => q.category === config.category)
-  }
-  if (config.mode === QuizMode.BY_LEVEL && config.level) {
-    return ALL_QUESTIONS.filter(q => q.level === config.level)
-  }
-  return ALL_QUESTIONS
+export function getPool({ themeId, category, level }: Omit<QuizConfig, 'count'>): Question[] {
+  const theme = getTheme(themeId)
+  return ALL_QUESTIONS.filter(
+    q =>
+      (!theme || isInTheme(q, theme)) &&
+      (!category || q.category === category) &&
+      (!level || q.level === level),
+  )
+}
+
+/** Nombres de questions jouables : les formats possibles, ou tout ce qui est disponible. */
+export function getFormats(available: number): number[] {
+  const formats: number[] = FORMATS.filter(n => n <= available)
+  if (available > 0 && available < 20 && !formats.includes(available)) formats.push(available)
+  return formats
 }
 
 export function buildSession(config: QuizConfig, recentIds: readonly string[] = []): Question[] {
-  const pool = getPool(config)
-  // Un thème se joue en entier ; une ceinture, un niveau ou le quiz rapide en 10 questions.
-  const wholeTheme =
-    config.mode === QuizMode.BY_THEME &&
-    config.category !== undefined &&
-    !BELT_CATEGORIES.includes(config.category)
-  return pickQuestions(pool, wholeTheme ? pool.length : SESSION_SIZE, recentIds).map(shuffleOptions)
+  return pickQuestions(getPool(config), config.count, recentIds).map(shuffleOptions)
+}
+
+export function describeConfig({ themeId, category, level }: QuizConfig): string {
+  const subject = category ? CATEGORY_LABELS[category] : getTheme(themeId)?.label
+  const parts = [subject, level && `niveau ${LEVEL_LABELS[level].toLowerCase()}`].filter(Boolean)
+  return parts.length > 0 ? parts.join(', ') : 'Tous les thèmes'
 }

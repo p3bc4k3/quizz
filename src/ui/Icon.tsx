@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react'
+
+const PATHS = {
+  x: <><path d="M6 6l12 12M18 6L6 18"/></>,
+  play: <><path d="M8 5l11 7-11 7z"/></>,
+  grid: <><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></>,
+  book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></>,
+  more: <><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></>,
+  lock: <><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></>,
+  open: <><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></>,
+  check: <><path d="M5 12.5l4.5 4.5L19 7.5"/></>,
+  right: <><path d="M9 5l7 7-7 7"/></>,
+  back: <><path d="M15 5l-7 7 7 7"/></>,
+  redo: <><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></>,
+  share: <><path d="M12 15V4M8 7.5L12 4l4 3.5M5 13v6h14v-6"/></>,
+  heart: <><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></>,
+  home: <><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></>,
+  down: <><path d="M5 9l7 7 7-7"/></>,
+  half: <><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></>,
+} satisfies Record<string, ReactNode>
+
+export type IconName = keyof typeof PATHS
+
+export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
+  return (
+    <svg
+      className="icon"
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {PATHS[name]}
+    </svg>
+  )
+}

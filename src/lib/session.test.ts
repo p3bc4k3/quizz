@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_QUESTIONS } from '../data/questions'
-import { Category, Level, QuizMode } from '../types/quiz'
+import { Category, Level } from '../types/quiz'
 import { shuffle } from './random'
-import { buildSession, pickQuestions, shuffleOptions } from './session'
+import { buildSession, describeConfig, getFormats, getPool, pickQuestions, shuffleOptions } from './session'
 
 describe('shuffle', () => {
   it('garde tous les éléments sans modifier la liste', () => {
@@ -61,23 +61,48 @@ describe('pickQuestions', () => {
   })
 })
 
+describe('getFormats', () => {
+  it('ne propose que des formats réellement jouables', () => {
+    expect(getFormats(40)).toEqual([5, 10, 20])
+    expect(getFormats(15)).toEqual([5, 10, 15])
+    expect(getFormats(10)).toEqual([5, 10])
+    expect(getFormats(3)).toEqual([3])
+    expect(getFormats(0)).toEqual([])
+  })
+})
+
 describe('buildSession', () => {
-  it('quiz rapide : 10 questions', () => {
-    expect(buildSession({ mode: QuizMode.QUICK })).toHaveLength(10)
+  it.each([5, 10, 20])('quiz mélangé de %i questions', count => {
+    expect(buildSession({ count })).toHaveLength(count)
   })
-  it('par thème : toutes les questions du thème', () => {
-    const session = buildSession({ mode: QuizMode.BY_THEME, category: Category.HISTOIRE })
+  it('par thème : seulement les catégories du thème', () => {
+    const session = buildSession({ count: 20, themeId: 'histoire' })
     expect(session).toHaveLength(20)
-    expect(session.every(q => q.category === Category.HISTOIRE)).toBe(true)
+    expect(session.every(q => [Category.HISTOIRE, Category.HISTOIRE_FRANCE].includes(q.category))).toBe(true)
   })
-  it('par ceinture : 10 questions de la ceinture', () => {
-    const session = buildSession({ mode: QuizMode.BY_THEME, category: Category.GRADE_VERTE })
+  it('par partie de thème : garde le quiz « Judo en France »', () => {
+    const session = buildSession({ count: 20, themeId: 'histoire', category: Category.HISTOIRE_FRANCE })
+    expect(session).toHaveLength(20)
+    expect(session.every(q => q.category === Category.HISTOIRE_FRANCE)).toBe(true)
+  })
+  it('champions : questions prises dans les deux histoires', () => {
+    expect(getPool({ themeId: 'champions' })).toHaveLength(15)
+  })
+  it('par ceinture : seulement la ceinture', () => {
+    const session = buildSession({ count: 10, category: Category.GRADE_VERTE })
     expect(session).toHaveLength(10)
     expect(session.every(q => q.category === Category.GRADE_VERTE)).toBe(true)
   })
-  it.each(Object.values(Level))('par niveau %s : 10 questions du niveau', level => {
-    const session = buildSession({ mode: QuizMode.BY_LEVEL, level })
+  it.each(Object.values(Level))('par niveau %s', level => {
+    const session = buildSession({ count: 10, level })
     expect(session).toHaveLength(10)
     expect(session.every(q => q.level === level)).toBe(true)
+  })
+})
+
+describe('describeConfig', () => {
+  it('nomme la partie jouée', () => {
+    expect(describeConfig({ count: 10 })).toBe('Tous les thèmes')
+    expect(describeConfig({ count: 10, themeId: 'arbitrage', level: Level.DEBUTANT })).toBe('Arbitrage, niveau débutant')
   })
 })

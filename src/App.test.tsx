@@ -6,57 +6,72 @@ import { ALL_QUESTIONS } from './data/questions'
 
 const user = userEvent.setup()
 const click = (name: RegExp) => user.click(screen.getByRole('button', { name }))
+const follow = (name: RegExp) => user.click(screen.getByRole('link', { name }))
+const position = () => screen.getByRole('progressbar').getAttribute('aria-valuetext')
 
-function currentQuestion() {
-  const texts = [...document.querySelectorAll('p')].map(p => p.textContent)
-  const question = ALL_QUESTIONS.find(q => texts.includes(q.text))
+async function answer(correct: boolean) {
+  const text = screen.getByRole('heading', { level: 1 }).textContent
+  const question = ALL_QUESTIONS.find(q => q.text === text)
   if (!question) throw new Error('Aucune question affichée')
+  const good = question.options[question.correctIndex]
+  const options = [...document.querySelectorAll<HTMLButtonElement>('.answer')]
+  expect(options).toHaveLength(4)
+  const target = options.find(b => (b.querySelector('.label')?.textContent === good) === correct)
+  await user.click(target!)
   return question
 }
 
-async function answer(correct: boolean) {
-  const question = currentQuestion()
-  const good = question.options[question.correctIndex]
-  const options = screen.getAllByRole('button', { name: /^[A-D]\./ })
-  const target = options.find(b => (b.textContent?.slice(2) === good) === correct)
-  await user.click(target!)
-  return { question, good }
+async function playAll(total: number, wrong = 0) {
+  for (let i = 1; i <= total; i++) {
+    await answer(i > wrong)
+    await click(i === total ? /Voir mon résultat/ : /Continuer/)
+  }
 }
 
-beforeEach(() => {
-  localStorage.clear()
-  window.history.replaceState(null, '', '/')
-})
+function open(path: string) {
+  window.history.replaceState(null, '', path)
+  render(<App />)
+}
+
+beforeEach(() => localStorage.clear())
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
 
-it('joue un quiz rapide jusqu’au résultat, puis rejoue', async () => {
-  render(<App />)
-  await click(/Commencer/)
-  await click(/Quiz rapide/)
-  for (let i = 1; i <= 10; i++) {
-    expect(screen.getByText(`Question ${i} sur 10`)).toBeTruthy()
-    const { question } = await answer(i !== 1)
-    expect(screen.getByText(i === 1 ? /Pas tout à fait/ : /Bonne réponse !/)).toBeTruthy()
-    expect(document.querySelector('[aria-live]')?.textContent).toContain(question.explanation)
-    await click(i === 10 ? /Voir mon résultat/ : /Question suivante/)
-  }
+it('lance une partie en une touche, corrige, puis rejoue', async () => {
+  open('/')
+  await follow(/Jouer maintenant/)
+  expect(position()).toContain('Question 1 sur 10')
+  const first = await answer(false)
+  expect(screen.getByText('Pas tout à fait')).toBeTruthy()
+  const feedback = document.querySelector('[aria-live]')?.textContent
+  expect(feedback).toContain(first.explanation)
+  expect(feedback).toContain(first.options[first.correctIndex])
+  expect(document.activeElement?.textContent).toBe('Continuer')
+  await click(/Continuer/)
+  expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
+  await answer(true)
+  expect(screen.getByText('Bonne réponse !')).toBeTruthy()
+  await click(/Continuer/)
+  await playAll(8)
   expect(await screen.findByText('90%')).toBeTruthy()
-  expect(screen.getByRole('button', { name: /Partager/ })).toBeTruthy()
-  await click(/Rejouer/)
-  expect(screen.getByText('Question 1 sur 10')).toBeTruthy()
+  expect(screen.getByText('9/10')).toBeTruthy()
+  expect(screen.getAllByText(/À retenir/)).toHaveLength(1)
+  await follow(/Rejouer/)
+  expect(position()).toContain('Question 1 sur 10')
+})
+
+it.each([5, 20])('lance un format de %i questions depuis l’accueil', async count => {
+  open('/')
+  await follow(new RegExp(`^${count}`))
+  expect(position()).toContain(`sur ${count}`)
 })
 
 it('garde la durée du résultat quand la page est rechargée plus tard', async () => {
-  render(<App />)
-  await click(/Commencer/)
-  await click(/Quiz rapide/)
-  for (let i = 1; i <= 10; i++) {
-    await answer(true)
-    await click(i === 10 ? /Voir mon résultat/ : /Question suivante/)
-  }
+  open('/')
+  await follow(/^5/)
+  await playAll(5)
   const before = (await screen.findByText(/^\d\d:\d\d$/)).textContent
   cleanup()
   const later = Date.now() + 600_000
@@ -65,38 +80,61 @@ it('garde la durée du résultat quand la page est rechargée plus tard', async 
   expect(screen.getByText(/^\d\d:\d\d$/).textContent).toBe(before)
 })
 
-it('demande le code du club une seule fois pour les grades', async () => {
-  render(<App />)
-  await click(/Commencer/)
-  await click(/Par thème/)
-  await click(/Programme des grades/)
-  await user.type(screen.getByPlaceholderText(/Code d'accès/), 'faux')
+it('règle une partie par thème, partie, niveau et longueur', async () => {
+  open('/themes')
+  await follow(/^Histoire/)
+  await click(/Judo en France/)
+  await click(/Débutant/)
+  await click(/^5/)
+  await follow(/C’est parti/)
+  expect(position()).toContain('sur 5')
+  expect(screen.getByText(/judo en france/i)).toBeTruthy()
+})
+
+it('demande le code du club avant les grades, puis ne le demande plus', async () => {
+  open('/partie?ceinture=GRADE_VERTE')
+  await user.type(screen.getByLabelText(/Code d’accès/), 'faux')
   await click(/Valider/)
-  expect(screen.getByText(/Code incorrect/)).toBeTruthy()
-  await user.type(screen.getByPlaceholderText(/Code d'accès/), 'Hagakure')
+  expect(screen.getByRole('alert').textContent).toContain('Code incorrect')
+  await user.type(screen.getByLabelText(/Code d’accès/), 'Hagakure')
   await click(/Valider/)
-  await click(/Retour/)
-  await click(/Programme des grades/)
-  await click(/Ceinture verte/)
-  expect(screen.getByText('Question 1 sur 10')).toBeTruthy()
+  expect(screen.getAllByRole('link', { name: /Ceinture/ })).toHaveLength(8)
+  cleanup()
+  open('/grades')
+  await follow(/Ceinture verte/)
+  await follow(/C’est parti/)
+  expect(position()).toContain('Question 1 sur 10')
 })
 
 it('confirme avant d’abandonner', async () => {
-  render(<App />)
-  await click(/Commencer/)
-  await click(/Par niveau/)
-  await click(/Confirmé/)
-  await click(/Abandonner le quiz/)
-  await click(/^Continuer$/)
-  expect(screen.getByText('Question 1 sur 10')).toBeTruthy()
-  await click(/Abandonner le quiz/)
+  open('/')
+  await follow(/Confirmé/)
+  await click(/Quitter la partie/)
+  await click(/Reprendre/)
+  expect(position()).toContain('Question 1 sur 10')
+  await click(/Quitter la partie/)
   await click(/^Abandonner$/)
-  expect(screen.getByRole('button', { name: /Commencer/ })).toBeTruthy()
+  expect(screen.getByRole('link', { name: /Jouer maintenant/ })).toBeTruthy()
 })
 
-it('ouvre les fiches de révision', async () => {
-  render(<App />)
-  await click(/Réviser la culture judo/)
+it('passe d’une fiche de révision au thème', async () => {
+  open('/revision')
   await click(/Le judo en France/)
   expect(screen.getByRole('region').textContent).toContain('Kawaishi')
+  await follow(/Me tester/)
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Histoire')
+})
+
+it('retient l’apparence choisie', async () => {
+  open('/plus')
+  await click(/Clair/)
+  expect(document.documentElement.dataset.theme).toBe('light')
+  cleanup()
+  open('/plus')
+  expect(screen.getByRole('button', { name: /Clair/ }).getAttribute('aria-pressed')).toBe('true')
+})
+
+it.each(['/quiz', '/result', '/inconnue'])('ramène %s à l’accueil sans partie', path => {
+  open(path)
+  expect(screen.getByRole('link', { name: /Jouer maintenant/ })).toBeTruthy()
 })

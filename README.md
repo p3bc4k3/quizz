@@ -10,7 +10,8 @@ Mini-site mobile-first pour le **Comité Départemental de Judo de l'Hérault (C
 
 - 260 questions : 7 thèmes et un programme des grades (8 ceintures, accès par code du club)
 - 3 niveaux : Débutant · Intermédiaire · Confirmé
-- 3 modes : Quiz rapide · Par thème · Par niveau
+- Partie mélangée en une touche (5, 10 ou 20 questions), ou réglée par thème, niveau et longueur
+- Thème clair ou sombre, figurines originales dans un univers samouraï
 - Correction immédiate avec explication
 - Score en temps réel + résultat final avec message motivant
 - Partage du score via API native (Web Share) ou copie dans le presse-papiers
@@ -144,12 +145,8 @@ public/
     favicon.svg    ← Favicon SVG (déjà fourni)
 ```
 
-Le logo dans le header est actuellement un emoji 🥋. Pour le remplacer par le vrai logo CD34, modifie [`src/components/Header.tsx`](src/components/Header.tsx) :
-
-```tsx
-// Remplacer la ligne avec l'emoji par :
-<img src="/icons/icon-192.png" alt="CD34" width={36} height={36} style={{ borderRadius: 6 }} />
-```
+Les figurines sont dessinées dans [`src/ui/Figure.tsx`](src/ui/Figure.tsx) et le décor de l'accueil dans [`src/ui/Scene.tsx`](src/ui/Scene.tsx).
+Les couleurs sont réunies en haut de [`src/index.css`](src/index.css).
 
 ---
 
@@ -188,35 +185,15 @@ Structure d'une question :
 
 ```
 src/
-  components/
-    Header.tsx          Bandeau en-tête
-    ProgressBar.tsx     Barre de progression
-    QuizCard.tsx        Carte question + réponses
-    ScoreResult.tsx     Résultat final + partage
+  components/KofiButton.tsx   Soutien au projet
   data/
-    questions/          260 questions, un fichier par thème
-    revisionCards.ts    7 fiches de révision
-  lib/
-    random.ts           Mélange équitable
-    session.ts          Tirage des questions et mélange des réponses
-    recentQuestions.ts  Dernières questions vues (sur l'appareil)
-  pages/
-    HomePage.tsx        Accueil + sélection du mode
-    QuizPage.tsx        Déroulement du quiz
-    RevisionPage.tsx    Fiches de révision (accordéon)
-    ResultPage.tsx      Score final
-  types/
-    quiz.ts             Types TypeScript + enums + labels
-  App.tsx               Routing
-  main.tsx              Point d'entrée + PWA
-  index.css             Variables CSS + styles globaux
-public/
-  manifest.json         PWA manifest
-  _redirects            Netlify SPA routing
-  icons/                Logos et icônes
-index.html
-vite.config.ts
-vercel.json             Vercel SPA routing
+    questions/                260 questions, un fichier par thème
+    revisionCards.ts          7 fiches de révision
+    themes.ts                 Thèmes et ceintures : contenu, couleur, figurine
+  lib/                        Tirage, code du club, apparence, stockage
+  pages/                      Un fichier par écran
+  types/quiz.ts               Types partagés
+  ui/                         Figurines, ceintures, icônes, décor, onglets
 ```
 
 ---

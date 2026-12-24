@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BELT_CATEGORIES, Category, Level, THEME_CATEGORIES } from '../../types/quiz'
+import { Category, Level } from '../../types/quiz'
+import { BELTS, THEMES, isInTheme } from '../themes'
 import { ALL_QUESTIONS } from '.'
 
 describe('contenu des questions', () => {
@@ -19,10 +20,21 @@ describe('contenu des questions', () => {
     expect(Object.values(Level)).toContain(q.level)
   })
 
-  it('remplit chaque thème et chaque ceinture avec au moins 10 questions', () => {
-    const playable = [...THEME_CATEGORIES, ...BELT_CATEGORIES].filter(c => c !== Category.GRADES_CLUB)
-    for (const category of playable) {
+  it('remplit chaque catégorie avec au moins 10 questions', () => {
+    for (const category of Object.values(Category)) {
       expect(ALL_QUESTIONS.filter(q => q.category === category).length, category).toBeGreaterThanOrEqual(10)
     }
+  })
+
+  it('rend chaque question jouable depuis un thème ou une ceinture', () => {
+    const orphans = ALL_QUESTIONS.filter(
+      q => !THEMES.some(t => isInTheme(q, t)) && !BELTS.some(b => b.category === q.category),
+    )
+    expect(orphans.map(q => q.id)).toEqual([])
+  })
+
+  it('ne cite que des questions existantes dans les thèmes', () => {
+    const ids = ALL_QUESTIONS.map(q => q.id)
+    expect(THEMES.flatMap(t => t.extraIds ?? []).filter(id => !ids.includes(id))).toEqual([])
   })
 })
