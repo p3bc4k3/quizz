@@ -5,7 +5,7 @@ import { MESSAGES } from '../pages/ResultPage'
 import { figureImages } from './Figure'
 import type { FigureLook } from './Figure'
 import { ribbonAt } from './MedalDrop'
-import { badgeImage } from './Progress'
+import { badgeImage } from './Coin'
 
 it('a les images de chaque figurine affichée', () => {
   const still: FigureLook[] = [MAIN_LOOK, BELT_LOOK, ...THEMES.map(t => t.look), { figure: 'champion', belt: 'black' }]

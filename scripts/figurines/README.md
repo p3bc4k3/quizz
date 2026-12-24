@@ -18,4 +18,4 @@ Pour chaque personnage :
 - `personnage.webp` : planche des pièces mobiles (tête, visages, bras), animées par `src/index.css`.
 
 Si le site a besoin d'une nouvelle tenue, ajoute-la à `LOOKS` dans `render.mjs`. Les badges sont dans
-`badges.js`, un objet par identifiant de `src/lib/progress.ts`. `npm test` signale les images manquantes.
+`badges.js`, un objet par identifiant de `src/lib/progress.ts`, et un revers par métal, visible quand ils tournent. `npm test` signale les images manquantes.
