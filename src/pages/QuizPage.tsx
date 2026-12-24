@@ -120,7 +120,7 @@ function Game({ config }: { config: QuizConfig }) {
         {answer && (
           <div className={`feedback ${answer.isCorrect ? 'ok' : 'ko'} ${longText ? 'long' : ''}`}>
             {answer.isCorrect && <span className="points">+{answerPoints(question.level, run)} points</span>}
-            {!longText && <Figure look={look} mood={mood} live />}
+            <Figure look={look} mood={mood} live />
             <div>
               <p className="feedback-title">
                 <Icon name={answer.isCorrect ? 'check' : 'x'} />

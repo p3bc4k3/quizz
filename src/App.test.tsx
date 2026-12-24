@@ -135,7 +135,14 @@ it('retourne un mot et retient les cartes vues', async () => {
   expect(word.getAttribute('aria-expanded')).toBe('true')
   await click(/^Continuer$/)
   await follow(/Fermer la fiche/)
-  expect(screen.getByRole('link', { name: /Mots japonais/ }).textContent).toContain('2 cartes sur 7')
+  expect(screen.getByRole('link', { name: /Mots japonais/ }).textContent).toContain('2 cartes sur 8')
+})
+
+it('propose de lire la suite quand le texte d’une carte dépasse', async () => {
+  const height = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400)
+  open('/fiche?id=rc-japonais')
+  expect((await screen.findAllByRole('button', { name: /Lire la suite/ })).length).toBeGreaterThan(0)
+  height.mockRestore()
 })
 
 it('retient l’apparence choisie', async () => {
