@@ -62,7 +62,7 @@ export const vocabulaireJaponais: Question[] = [
       'Fin de match',
     ],
     correctIndex: 1,
-    explanation: '"Osae-komi" est l\'annonce par l\'arbitre qu\'une immobilisation est validée. 20 secondes = Ippon.',
+    explanation: '"Osae-komi" est l\'annonce par l\'arbitre qu\'une immobilisation est validée. 5 secondes = Yuko, 10 secondes = Waza-ari, 20 secondes = Ippon.',
     category: Category.VOCABULAIRE_JAPONAIS,
     level: Level.INTERMEDIAIRE,
   },
@@ -206,5 +206,14 @@ export const vocabulaireJaponais: Question[] = [
     explanation: '"Hansoku-make" est la disqualification directe, prononcée pour une infraction grave mettant l\'adversaire en danger. L\'adversaire remporte le combat par Ippon.',
     category: Category.VOCABULAIRE_JAPONAIS,
     level: Level.INTERMEDIAIRE,
+  },
+  {
+    id: 'vj21',
+    text: 'Que signifie "Yuko" ?',
+    options: ['Point entier', 'Petit avantage, sous le Waza-ari', 'Avertissement', 'Fin du combat'],
+    correctIndex: 1,
+    explanation: '"Yuko" (有効) veut dire "valable, efficace". C\'est le plus petit des trois scores, sous le Waza-ari et l\'Ippon. Supprimé en 2017, il est revenu en 2025.',
+    category: Category.VOCABULAIRE_JAPONAIS,
+    level: Level.DEBUTANT,
   },
 ]

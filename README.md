@@ -8,7 +8,7 @@ Mini-site mobile-first pour le **Comité Départemental de Judo de l'Hérault (C
 
 ## Fonctionnalités
 
-- 260 questions : 7 thèmes et un programme des grades (8 ceintures, accès par code du club)
+- 266 questions : 7 thèmes et un programme des grades (8 ceintures, accès par code du club)
 - 3 niveaux : Débutant · Intermédiaire · Confirmé
 - Partie mélangée en une touche (5, 10 ou 20 questions), ou réglée par thème, niveau et longueur
 - Devine la technique : par indices comparés ou par description, avec une technique du jour et des parties libres
@@ -189,7 +189,7 @@ Structure d'une question :
 src/
   components/KofiButton.tsx   Soutien au projet
   data/
-    questions/                260 questions, un fichier par thème
+    questions/                266 questions, un fichier par thème
     revisionCards.ts          7 fiches de révision
     techniques.ts             54 techniques : famille, Gokyo, traduction, description
     themes.ts                 Thèmes et ceintures : contenu, couleur, figurine

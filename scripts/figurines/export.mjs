@@ -30,6 +30,7 @@ const MODELS = {
   salut: "buildPose('judoka', 'white', 'rei')",
   ippon: "buildPose('arbitre', 'white', 'ippon')",
   'waza-ari': "buildPose('arbitre', 'white', 'wazaari')",
+  yuko: "buildPose('arbitre', 'white', 'yuko')",
   osaekomi: "buildPose('arbitre', 'white', 'osaekomi')",
   shido: "buildPose('arbitre', 'white', 'shido')",
   casque: "helmet('#C8241A', '#8A1A14', '#F0AE2E')",

@@ -867,7 +867,7 @@ ART = {
     'daruma': daruma, 'cerisier': cerisier, 'fuji': fuji, 'tatamis': tatamis, 'drapeaux': drapeaux, 'zori': zori, 'savon': savon, 'galets': galets,
     'chrono-or': chrono, 'carton': carton, 'interdit': interdit,
     **{'-'.join(('ceinture', *pair)): (lambda pair=pair: belt(*pair)) for pair in BELT_PAIRS},
-    **{name: pose(name) for name in ('salut', 'ippon', 'waza-ari', 'osaekomi', 'shido')},
+    **{name: pose(name) for name in ('salut', 'ippon', 'waza-ari', 'yuko', 'osaekomi', 'shido')},
 }
 # Objets vus de plus haut, et objets en l'air, sans ombre au sol
 HIGH = {'pinceau': 38, 'judogi': 34, 'ceintures': 34, 'zori': 40, 'tatamis': 26, 'savon': 20, 'galets': 20}

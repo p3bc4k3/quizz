@@ -257,6 +257,8 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .dates b { display: block; font-size: 17px; line-height: 21px; font-weight: 800; color: var(--tint); font-variant-numeric: tabular-nums; }
 .number { color: var(--muted); font-weight: 600; }
 .number b { display: block; font-size: 38px; line-height: 42px; font-weight: 800; letter-spacing: -.035em; color: var(--tint); }
+.number.inline { display: flex; align-items: baseline; gap: 14px; font-size: 19px; color: var(--ink, inherit); }
+.number.inline b { min-width: 92px; }
 .belts { display: grid; grid-template-columns: 1fr; }
 .belts:has(> :nth-child(5)) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .belts li { display: flex; align-items: center; gap: 12px; padding: 5px 0; }

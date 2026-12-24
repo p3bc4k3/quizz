@@ -207,6 +207,7 @@ export const REVISION_CARDS: RevisionCard[] = [
         title: 'L’arbitre juge', sub: 'Les mots de l’arbitre', art: 'ippon',
         words: [
           ['Ippon', 'Point entier, victoire immédiate', '一本'], ['Waza-ari', 'Demi-point (2 Waza-ari = Ippon)', '技有'],
+          ['Yuko', 'Petit avantage, sous le Waza-ari', '有効'],
           ['Shido', 'Avertissement', '指導'], ['Hansoku-make', 'Disqualification', '反則負け'],
         ],
       },
@@ -253,7 +254,7 @@ export const REVISION_CARDS: RevisionCard[] = [
       {
         title: 'Ippon', sub: 'Victoire immédiate', kanji: '一本', art: 'ippon',
         points: [
-          'Projection sur le dos avec amplitude, vitesse et contrôle total', 'Immobilisation maintenue ≥ 20 secondes (Osaekomi)',
+          'Projection sur le dos avec amplitude, vitesse et contrôle total', 'Immobilisation tenue 20 secondes (Osaekomi)',
           'Abandon de l’adversaire (Maitta : frapper 2 fois le tatami ou se rendre)', 'Hansoku-make adverse',
         ],
       },
@@ -262,8 +263,18 @@ export const REVISION_CARDS: RevisionCard[] = [
         points: ['Projection satisfaisant partiellement les critères de l’Ippon', 'Immobilisation tenue 10 à 19 secondes', '2 Waza-ari = Ippon (victoire immédiate)'],
       },
       {
+        title: 'Yuko', sub: 'Petit avantage', kanji: '有効', art: 'yuko',
+        points: ['Projection qui fait tomber sur le côté, sur le haut du dos ou sur les deux fesses', 'Immobilisation tenue 5 à 9 secondes', 'Les Yuko se comptent, mais ne deviennent jamais un Waza-ari'],
+        text: ['Supprimé en 2017, il est revenu en 2025.'],
+      },
+      {
+        title: 'Combien de secondes ?', sub: 'L’immobilisation (Osaekomi)', art: 'osaekomi',
+        numbers: [['5 s', 'Yuko'], ['10 s', 'Waza-ari'], ['20 s', 'Ippon']],
+        text: ['Si tu as déjà un Waza-ari, 10 secondes suffisent pour gagner : 2 Waza-ari = Ippon.'],
+      },
+      {
         title: 'Golden Score', sub: 'À égalité en fin de temps', art: 'chrono-or',
-        points: ['Prolongation soudaine : le premier judoka à marquer gagne', 'En cas de Shido adverse, le judoka opposé gagne aussi'],
+        points: ['Prolongation sans limite de temps : le premier score gagne, même un Yuko', 'Une immobilisation de 5 secondes suffit donc pour gagner', 'Un Shido ne fait pas gagner l’adversaire, sauf le 3ᵉ (Hansoku-make)'],
       },
       {
         title: 'Shido', sub: 'Avertissement mineur', kanji: '指導', art: 'shido', forbidden: true,
@@ -300,17 +311,17 @@ export const REVISION_CARDS: RevisionCard[] = [
         ],
       },
       {
-        title: 'Les gestes à reconnaître', sub: 'Gestes de l’arbitre',
+        title: 'Les gestes des valeurs', sub: 'Gestes de l’arbitre',
         pictures: [
-          ['ippon', 'Ippon', 'Bras tendu vers le haut'], ['waza-ari', 'Waza-ari', 'Bras demi-levé (horizontal)'],
-          ['shido', 'Shido', 'Index pointé vers le judoka'], ['osaekomi', 'Osaekomi', 'Bras tendu vers le bas (chrono immobilisation)'],
+          ['ippon', 'Ippon', 'Bras levé vers le haut, paume devant'], ['waza-ari', 'Waza-ari', 'Bras sur le côté, à hauteur d’épaule'],
+          ['yuko', 'Yuko', 'Bras sur le côté, vers le bas à 45°'], ['osaekomi', 'Osaekomi', 'Bras tendu vers les combattants'],
         ],
       },
       {
-        title: 'Les autres gestes', sub: 'Gestes de l’arbitre', art: 'drapeaux',
+        title: 'Les autres gestes', sub: 'Gestes de l’arbitre', art: 'shido',
         words: [
-          ['Bras croisés', 'Hansoku-make'], ['Les deux bras écartés', 'Matte'],
-          ['Deux mains qui s’écartent', 'Toketa (immobilisation annulée)'], ['Bras horizontal puis vers le vainqueur', 'Désignation'],
+          ['Index pointé vers le judoka', 'Shido ou Hansoku-make'], ['Bras tendu, paume vers la table', 'Matte'],
+          ['Bras agité de droite à gauche', 'Toketa (immobilisation annulée)'], ['Bras horizontal puis vers le vainqueur', 'Désignation'],
         ],
       },
       {
