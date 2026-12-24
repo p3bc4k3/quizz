@@ -9,6 +9,7 @@ import { ResultPage } from './pages/ResultPage'
 import { RevisionPage } from './pages/RevisionPage'
 import { SetupPage } from './pages/SetupPage'
 import { ThemesPage } from './pages/ThemesPage'
+import { Tabs } from './ui/Layout'
 
 // Une nouvelle adresse doit aussi être ajoutée à `staticRoutes` dans vite.config.ts.
 const PAGES: Record<string, ComponentType> = {
@@ -33,6 +34,7 @@ export default function App() {
   return (
     <Router>
       <CurrentPage />
+      <Tabs />
     </Router>
   )
 }

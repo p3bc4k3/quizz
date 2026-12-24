@@ -10,21 +10,26 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
   { to: '/plus', label: 'Plus', icon: 'more' },
 ]
 
-/** Écran avec barre d'onglets. */
-export function TabScreen({ children }: { children: ComponentChildren }) {
+/** Place la pastille colorée d'une rangée de choix ; voir .pill-nav dans src/index.css. */
+export const pill = (count: number, index: number) => `--count:${count};--index:${index}`
+
+/** Écran affiché au-dessus de la barre d'onglets. */
+export const TabScreen = ({ children }: { children: ComponentChildren }) => <main className="screen screen-tabs fade-in">{children}</main>
+
+/** Barre d'onglets, hors des écrans pour que sa pastille glisse de l'un à l'autre. */
+export function Tabs() {
   const { path } = useNavigation()
+  const index = TABS.findIndex(tab => tab.to === path)
+  if (index < 0) return null
   return (
-    <>
-      <main className="screen screen-tabs fade-in">{children}</main>
-      <nav className="tabs" aria-label="Navigation principale">
-        {TABS.map(tab => (
-          <Link key={tab.to} to={tab.to} className={path === tab.to ? 'tab active' : 'tab'} aria-current={path === tab.to ? 'page' : undefined}>
-            <Icon name={tab.icon} size={21} />
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
-    </>
+    <nav className="tabs pill-nav" aria-label="Navigation principale" style={pill(TABS.length, index)}>
+      {TABS.map((tab, i) => (
+        <Link key={tab.to} to={tab.to} className={i === index ? 'tab active' : 'tab'} aria-current={i === index ? 'page' : undefined}>
+          <Icon name={tab.icon} size={21} />
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
   )
 }
 

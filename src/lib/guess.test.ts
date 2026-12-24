@@ -42,11 +42,11 @@ describe('compare', () => {
 })
 
 describe('travail debout ou au sol', () => {
-  it('contient toute la classification du sol, et rien d’autre au sol', () => {
+  it('contient la classification du sol, sans les deux techniques interdites', () => {
     const ground = techniquesOf('ne')
     const count = (family: string) => ground.filter(t => t.family === family).length
-    expect([count('osaekomi'), count('shime'), count('kansetsu')]).toEqual([10, 12, 10])
-    expect(ground.filter(t => t.kata)).toHaveLength(15)
+    expect([count('osaekomi'), count('shime'), count('kansetsu')]).toEqual([10, 11, 9])
+    expect(ground.filter(t => t.kata)).toHaveLength(14)
     expect(ground.some(t => t.gokyo)).toBe(false)
     expect(techniquesOf('tachi').some(t => t.kata)).toBe(false)
     expect(techniquesOf('tachi').length + ground.length).toBe(TECHNIQUES.length)

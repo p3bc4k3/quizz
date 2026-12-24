@@ -5,8 +5,9 @@ import { getRecentQuestions, rememberQuestion } from '../lib/recentQuestions'
 import { buildSession } from '../lib/session'
 import { CATEGORY_LABELS } from '../types/quiz'
 import type { AnswerIndex, AnswerRecord, Question, QuizConfig } from '../types/quiz'
-import { Figure, Portrait, preloadMoods } from '../ui/Figure'
+import { Figure, preloadMoods } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
+import { Sparks } from '../ui/Sparks'
 
 interface GameState {
   index: number
@@ -97,10 +98,10 @@ function Game({ config }: { config: QuizConfig }) {
             return <span key={q.id} className={past ? (past.isCorrect ? 'ok' : 'ko') : i === index ? 'now' : ''} />
           })}
         </div>
-        <span className="game-count" aria-hidden="true">{index + 1}/{questions.length}</span>
+        <span key={index} className="game-count" aria-hidden="true">{index + 1}/{questions.length}</span>
       </div>
 
-      <div key={question.id} className="fade-in">
+      <div key={question.id} className="question-in">
         <p className="question-theme">{CATEGORY_LABELS[question.category]}</p>
         <h1 ref={heading} tabIndex={-1} className={question.text.length > 75 ? 'question long' : 'question'}>
           {question.text}
@@ -112,8 +113,6 @@ function Game({ config }: { config: QuizConfig }) {
           <div className={`feedback ${answer.isCorrect ? 'ok' : 'ko'} ${longText ? 'long' : ''}`}>
             {!longText && <Figure look={look} mood={answer.isCorrect ? 'happy' : 'sad'} live />}
             <div>
-              {/* Petits écrans : le visage remplace le personnage entier */}
-              {!longText && <Portrait look={look} mood={answer.isCorrect ? 'happy' : 'sad'} live />}
               <p className="feedback-title">
                 <Icon name={answer.isCorrect ? 'check' : 'x'} />
                 {answer.isCorrect ? 'Bonne réponse !' : 'Pas tout à fait'}
@@ -144,6 +143,7 @@ function Game({ config }: { config: QuizConfig }) {
               <span className="letter">{'ABCD'[i]}</span>
               <span className="label">{option}</span>
               {isGood && <Icon name="check" />}
+              {isGood && answer.isCorrect && <Sparks />}
               {isBad && <Icon name="x" />}
             </button>
           )
@@ -152,7 +152,7 @@ function Game({ config }: { config: QuizConfig }) {
 
       <div className="game-foot">
         {answered ? (
-          <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
+          <button ref={nextButton} type="button" className="btn btn-primary btn-next" onClick={next}>
             {index + 1 < questions.length ? 'Continuer' : 'Voir mon résultat'}
           </button>
         ) : (

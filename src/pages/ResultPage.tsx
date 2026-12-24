@@ -5,6 +5,7 @@ import { share } from '../lib/share'
 import { describeConfig } from '../lib/session'
 import type { QuizSession } from '../types/quiz'
 import type { BeltColor } from '../ui/Belt'
+import { CountUp } from '../ui/CountUp'
 import { Figure } from '../ui/Figure'
 import { Petals } from '../ui/Petals'
 import { Icon } from '../ui/Icon'
@@ -45,15 +46,15 @@ export function ResultPage() {
     <main className="screen fade-in">
       {moodOf(pct) === 'happy' && <Petals count={22} burst />}
       <div className="result-head">
-        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={moodOf(pct)} size={236} live />
+        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={moodOf(pct)} size={214} live />
         <h1>{message.title}</h1>
         <p>{message.body}</p>
       </div>
 
       <section className="card">
         <dl className="stats">
-          <div><dt>Score</dt><dd>{score}/{total}</dd></div>
-          <div><dt>Réussite</dt><dd>{pct}%</dd></div>
+          <div><dt>Score</dt><dd><CountUp to={score} suffix={`/${total}`} /></dd></div>
+          <div><dt>Réussite</dt><dd><CountUp to={pct} suffix="%" /></dd></div>
           <div><dt>Temps</dt><dd>{duration}</dd></div>
         </dl>
       </section>

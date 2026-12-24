@@ -21,7 +21,7 @@ const root = (word: string) => VARIANTS[word] ?? word
 
 const BODY: Record<string, string> = {
   goshi: 'Hanche', ashi: 'Pied, jambe', hiza: 'Genou', mata: 'Cuisse', kata: 'Épaule', seoi: 'Dos', tai: 'Corps', ude: 'Bras',
-  morote: 'Mains', ryote: 'Mains', katate: 'Mains', te: 'Mains', waki: 'Aisselle', hara: 'Ventre', do: 'Tronc',
+  morote: 'Mains', ryote: 'Mains', katate: 'Mains', te: 'Mains', waki: 'Aisselle', hara: 'Ventre',
 }
 const LEG = ['Pied, jambe', 'Genou', 'Cuisse']
 

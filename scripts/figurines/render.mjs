@@ -1,5 +1,5 @@
-// Rend tous les calques des personnages en images dans src/assets/figurines. Voir README.md.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+// Rend toutes les figurines en images dans src/assets/figurines. Voir README.md.
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
@@ -8,15 +8,16 @@ import { chromium } from 'playwright'
 const here = dirname(fileURLToPath(import.meta.url))
 const out = join(here, '../../src/assets/figurines')
 
-const FIGURES = ['samourai', 'judoka', 'sensei', 'calligraphe', 'arbitre', 'ronin', 'moine', 'champion']
-const LAYERS = ['back', 'front', 'raised', 'calm', 'happy', 'sad', 'blink']
 const IDS = [
-  // Le corps porte la ceinture : une image par couple personnage et ceinture
-  ...['white', 'yellow', 'orange', 'green', 'blue', 'brown', 'black'].map(belt => `judoka-${belt}-body`),
-  ...['white', 'yellow', 'orange', 'black'].map(belt => `samourai-${belt}-body`),
-  'sensei-black-body', 'calligraphe-yellow-body', 'arbitre-white-body', 'ronin-orange-body', 'moine-blue-body', 'champion-black-body',
-  // Bras et têtes, communs à toutes les ceintures
-  ...FIGURES.flatMap(figure => LAYERS.map(layer => `${figure}-${layer}`)),
+  // Une figurine par thème, avec ses trois humeurs
+  ...[
+    'samourai-black', 'judoka-white', 'judoka-black', 'sensei-black', 'calligraphe-yellow',
+    'arbitre-white', 'ronin-orange', 'moine-blue', 'champion-black',
+  ].flatMap(look => ['calm', 'happy', 'sad'].map(mood => `${look}-${mood}`)),
+  // Ceintures du programme des grades
+  ...['yellow', 'orange', 'green', 'blue', 'brown'].map(belt => `judoka-${belt}-calm`),
+  // Écran de résultat, selon le score
+  'samourai-orange-happy', 'samourai-yellow-happy', 'samourai-white-calm',
   'torii',
 ]
 
@@ -29,7 +30,6 @@ const browser = await chromium.launch({
 })
 const page = await browser.newPage()
 await page.addScriptTag({ content: bundle.outputFiles[0].text })
-rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 let total = 0
 for (const id of IDS) {
@@ -38,6 +38,5 @@ for (const id of IDS) {
   total += image.length
   writeFileSync(join(out, `${id}.webp`), image)
 }
-console.log(await page.evaluate(() => Figurines.pivots()))
 await browser.close()
 console.log(`${IDS.length} images, ${Math.round(total / 1024)} Ko`)

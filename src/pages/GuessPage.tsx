@@ -9,7 +9,7 @@ import { Link, useSearchParams } from '../lib/router'
 import { copy, share } from '../lib/share'
 import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
-import { Heading } from '../ui/Layout'
+import { Heading, pill } from '../ui/Layout'
 import { Petals } from '../ui/Petals'
 
 const MODES: { id: GuessMode; label: string }[] = [
@@ -39,14 +39,14 @@ export function GuessPage() {
     <main className="screen fade-in">
       <Heading title="Devine la technique" sub={`${target ? 'Partie libre' : 'La technique du jour'}, ${SCOPE_NOTES[scope]}`} back="/" />
       <div className="switches">
-        <nav className="switch" aria-label="Mode de jeu">
+        <nav className="switch pill-nav" aria-label="Mode de jeu" style={pill(MODES.length, MODES.findIndex(m => m.id === mode))}>
           {MODES.map(m => (
             <Link key={m.id} to={`/devine?mode=${m.id}&travail=${scope}`} replace className="switch-item" aria-current={mode === m.id ? 'page' : undefined}>
               {m.label}
             </Link>
           ))}
         </nav>
-        <nav className="switch switch-small" aria-label="Techniques à deviner">
+        <nav className="switch switch-small pill-nav" aria-label="Techniques à deviner" style={pill(SCOPES.length, SCOPES.indexOf(scope))}>
           {SCOPES.map(s => (
             <Link key={s} to={`/devine?mode=${mode}&travail=${s}`} replace className="switch-item" aria-current={scope === s ? 'page' : undefined}>
               {SCOPE_LABELS[s]}
@@ -291,7 +291,7 @@ function Victory({ mode, scope, target, daily, guesses, onNext }: RoundProps & {
     <>
       <Petals count={22} burst />
       <div className="result-head">
-        <Figure look={{ figure: 'champion', belt: 'black' }} mood="happy" size={190} live />
+        <Figure look={{ figure: 'champion', belt: 'black' }} mood="happy" size={150} live />
         <h1 ref={title} tabIndex={-1}>Victoire !</h1>
         <p>Tu as deviné <b className="is-ok">{techniqueName(target.id)}</b> en {count} essai{count > 1 ? 's' : ''}.</p>
       </div>

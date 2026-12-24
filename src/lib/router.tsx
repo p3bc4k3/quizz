@@ -20,11 +20,19 @@ function read(): Location {
   return { path: pathname.replace(/\/+$/, '') || '/', search, state: window.history.state }
 }
 
+/** Les onglets sont au premier niveau, les autres écrans s'ouvrent par-dessus. */
+const depth = (path: string) => (['/', '/themes', '/revision', '/plus'].includes(path) ? 0 : 1)
+/** Sens de l'animation d'entrée du prochain écran, lu par src/index.css. */
+const setDirection = (direction: 'forward' | 'back') => (document.documentElement.dataset.nav = direction)
+
 export function Router({ children }: { children: ComponentChildren }) {
   const [location, setLocation] = useState(read)
 
   useEffect(() => {
-    const onBack = () => setLocation(read())
+    const onBack = () => {
+      setDirection('back')
+      setLocation(read())
+    }
     window.addEventListener('popstate', onBack)
     return () => window.removeEventListener('popstate', onBack)
   }, [])
@@ -34,6 +42,7 @@ export function Router({ children }: { children: ComponentChildren }) {
     navigate(to, { state = null, replace = false } = {}) {
       window.history[replace ? 'replaceState' : 'pushState'](state, '', to)
       const [path = '/', query] = to.split('?')
+      if (path !== location.path) setDirection(depth(path) < depth(location.path) ? 'back' : 'forward')
       setLocation({ path, search: query ? `?${query}` : '', state })
       if (path !== location.path) window.scrollTo(0, 0)
     },

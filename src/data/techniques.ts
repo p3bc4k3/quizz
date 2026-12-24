@@ -1,6 +1,6 @@
 /**
- * Techniques du mode « Devine la technique » : une partie du travail debout, et les 32 techniques
- * au sol de la classification du Kodokan.
+ * Techniques du mode « Devine la technique » : une partie du travail debout, et les techniques au
+ * sol de la classification du Kodokan, sauf do-jime et ashi-garami, interdites et peu connues.
  * - Familles : classification du Kodokan reprise par la FIJ
  *   https://www.britishjudo.org.uk/wp-content/uploads/2025/06/IJF-Kodokan-Classification-of-Judo.pdf
  * - Groupes du Gokyo (version de 1920) et traductions : https://www.judopourtous.com/Zip/DelpratSebastien/Gokyo.pdf
@@ -33,7 +33,7 @@ export const WORDS: Record<string, string> = {
   tate: 'en long', tomoe: 'cercle', tsuri: 'soulever', tsurikomi: 'tirer et lever', uchi: 'intérieur', ude: 'bras',
   uki: 'flottant', ura: 'arrière', ushiro: 'par l’arrière', utsuri: 'déplacer', wakare: 'séparer', waza: 'technique',
   yama: 'montagne', yoko: 'côté',
-  do: 'tronc', gyaku: 'inversé', hara: 'ventre', kataha: 'un seul côté', katate: 'une main', kuzure: 'variante',
+  gyaku: 'inversé', hara: 'ventre', kataha: 'un seul côté', katate: 'une main', kuzure: 'variante',
   nami: 'usuel', ryote: 'deux mains', te: 'main', tsukkomi: 'pousser', waki: 'aisselle',
 }
 
@@ -126,7 +126,6 @@ export const TECHNIQUES: Technique[] = [
   t('sode-guruma-jime', 'shime', undefined, 'Étranglement en roue par la manche', 'Un bras derrière sa nuque, tu attrapes ta propre manche et ton autre avant-bras passe devant son cou.'),
   t('tsukkomi-jime', 'shime', undefined, 'Étranglement en poussant', 'Face à lui, une main tend un de ses revers et l’autre pousse le revers opposé en travers de son cou.'),
   t('sankaku-jime', 'shime', undefined, 'Étranglement en triangle', 'Tes jambes se referment autour de sa tête et d’un seul de ses bras, un pied coincé derrière ton autre genou.'),
-  t('do-jime', 'shime', undefined, 'Serrement du tronc', 'Tes jambes se referment autour de son buste et serrent. Cette technique existe dans la classification, mais elle est interdite : on la connaît, on ne la fait pas.'),
 
   kata(t('ude-garami', 'kansetsu', undefined, 'Enroulement du bras', 'Son coude est plié : une main tient son poignet, l’autre passe dessous et attrape ton propre poignet pour faire levier.')),
   kata(t('juji-gatame', 'kansetsu', undefined, 'Contrôle en croix', 'Allongé perpendiculairement à lui, tu gardes son bras tendu entre tes cuisses et tu lèves le bassin sous son coude.')),
@@ -137,7 +136,6 @@ export const TECHNIQUES: Technique[] = [
   t('ashi-gatame', 'kansetsu', undefined, 'Contrôle du bras par la jambe', 'Allongé sur le côté près de lui, tu passes toute ta jambe par-dessus son bras tendu pour faire levier sur son coude.'),
   t('te-gatame', 'kansetsu', undefined, 'Contrôle du bras par les mains', 'Tu contrôles son poignet et tu fais levier sur son coude avec tes seules mains, sans l’aide des jambes ni du buste.'),
   t('sankaku-gatame', 'kansetsu', undefined, 'Contrôle du bras en triangle', 'Tes jambes se referment autour de sa tête et de l’un de ses bras, puis tu tends ce bras pour faire levier sur son coude.'),
-  kata(t('ashi-garami', 'kansetsu', undefined, 'Enroulement de la jambe', 'Ta jambe s’enroule autour de la sienne et agit sur son genou. Cette technique du kata est interdite en combat : on la connaît, on ne la fait pas.')),
 ]
 
 export const techniqueName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1)
