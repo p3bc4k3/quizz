@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { useState } from 'preact/hooks'
+import { Link, Redirect, useNavigation } from '../lib/router'
 import { MAIN_LOOK } from '../data/themes'
+import { share } from '../lib/share'
 import { describeConfig } from '../lib/session'
 import type { QuizSession } from '../types/quiz'
 import type { BeltColor } from '../ui/Belt'
@@ -22,9 +23,9 @@ function formatDuration(ms: number): string {
 }
 
 export function ResultPage() {
-  const session = (useLocation().state as { session?: QuizSession } | null)?.session
+  const session = (useNavigation().state as { session?: QuizSession } | null)?.session
   const [notice, setNotice] = useState('')
-  if (!session) return <Navigate to="/" replace />
+  if (!session) return <Redirect to="/" />
 
   const { config, questions, answers } = session
   const total = questions.length
@@ -34,23 +35,9 @@ export function ResultPage() {
   const subject = describeConfig(config)
   const duration = formatDuration(session.finishedAt - session.startedAt)
 
-  async function share() {
+  async function handleShare() {
     const text = `🥋 Quiz Culture Judo : ${subject}\nJ'ai obtenu ${score}/${total} (${pct}%) en ${duration}\nTeste tes connaissances sur la culture judo !`
-    const url = window.location.origin
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: 'Quiz Culture Judo', text, url })
-        return
-      } catch (e) {
-        if (e instanceof Error && e.name === 'AbortError') return
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(`${text}\n${url}`)
-      setNotice('Score copié : colle-le où tu veux.')
-    } catch {
-      setNotice('Le partage n’est pas disponible sur cet appareil.')
-    }
+    setNotice(await share(text))
   }
 
   return (
@@ -75,7 +62,7 @@ export function ResultPage() {
           Rejouer
         </Link>
         <div className="row">
-          <button type="button" className="btn btn-secondary" onClick={share}>
+          <button type="button" className="btn btn-secondary" onClick={handleShare}>
             <Icon name="share" size={20} />
             Partager
           </button>
@@ -84,7 +71,7 @@ export function ResultPage() {
             Accueil
           </Link>
         </div>
-        <p className="note" role="status" style={{ textAlign: 'center' }}>{notice}</p>
+        <p className="note centered" role="status">{notice}</p>
       </div>
 
       <section className="card">

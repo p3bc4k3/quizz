@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import type { ComponentType } from 'preact'
+import { Redirect, Router, useNavigation } from './lib/router'
 import { GradesPage } from './pages/GradesPage'
+import { GuessPage } from './pages/GuessPage'
 import { HomePage } from './pages/HomePage'
 import { MorePage } from './pages/MorePage'
 import { QuizPage } from './pages/QuizPage'
@@ -9,29 +10,29 @@ import { RevisionPage } from './pages/RevisionPage'
 import { SetupPage } from './pages/SetupPage'
 import { ThemesPage } from './pages/ThemesPage'
 
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0) // sans « return » : les Chrome récents renvoient une promesse
-  }, [pathname])
-  return null
+// Une nouvelle adresse doit aussi être ajoutée à `staticRoutes` dans vite.config.ts.
+const PAGES: Record<string, ComponentType> = {
+  '/': HomePage,
+  '/themes': ThemesPage,
+  '/partie': SetupPage,
+  '/grades': GradesPage,
+  '/quiz': QuizPage,
+  '/result': ResultPage,
+  '/devine': GuessPage,
+  '/revision': RevisionPage,
+  '/plus': MorePage,
+}
+
+function CurrentPage() {
+  const { path } = useNavigation()
+  const Page = PAGES[path]
+  return Page ? <Page /> : <Redirect to="/" />
 }
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <Routes>
-        <Route path="/"         element={<HomePage />} />
-        <Route path="/themes"   element={<ThemesPage />} />
-        <Route path="/partie"   element={<SetupPage />} />
-        <Route path="/grades"   element={<GradesPage />} />
-        <Route path="/quiz"     element={<QuizPage />} />
-        <Route path="/result"   element={<ResultPage />} />
-        <Route path="/revision" element={<RevisionPage />} />
-        <Route path="/plus"     element={<MorePage />} />
-        <Route path="*"         element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <Router>
+      <CurrentPage />
+    </Router>
   )
 }

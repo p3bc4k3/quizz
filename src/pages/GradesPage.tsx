@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from 'preact/hooks'
+import type { TargetedEvent } from 'preact'
+import { Link } from '../lib/router'
 import { BELTS } from '../data/themes'
 import { isClubUnlocked, unlockClub } from '../lib/clubAccess'
 import { getPool } from '../lib/session'
@@ -14,7 +14,7 @@ export function GradesPage() {
   const [code, setCode] = useState('')
   const [error, setError] = useState(false)
 
-  function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: TargetedEvent<HTMLFormElement>) {
     e.preventDefault()
     if (unlockClub(code)) {
       setUnlocked(true)
@@ -53,7 +53,7 @@ export function GradesPage() {
               value={code}
               aria-invalid={error}
               aria-describedby={error ? 'code-error' : 'code-help'}
-              onChange={e => { setCode(e.target.value); setError(false) }}
+              onInput={e => { setCode(e.currentTarget.value); setError(false) }}
             />
           </label>
           {error && <p className="error" id="code-error" role="alert">Code incorrect. Demande-le à ton professeur.</p>}

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import type { ComponentChildren } from 'preact'
+import { Link, useNavigation } from '../lib/router'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 
@@ -11,16 +11,17 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
 ]
 
 /** Écran avec barre d'onglets. */
-export function TabScreen({ children }: { children: ReactNode }) {
+export function TabScreen({ children }: { children: ComponentChildren }) {
+  const { path } = useNavigation()
   return (
     <>
       <main className="screen screen-tabs fade-in">{children}</main>
       <nav className="tabs" aria-label="Navigation principale">
         {TABS.map(tab => (
-          <NavLink key={tab.to} to={tab.to} end className="tab">
+          <Link key={tab.to} to={tab.to} className={path === tab.to ? 'tab active' : 'tab'} aria-current={path === tab.to ? 'page' : undefined}>
             <Icon name={tab.icon} size={21} />
             {tab.label}
-          </NavLink>
+          </Link>
         ))}
       </nav>
     </>

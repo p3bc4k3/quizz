@@ -1,20 +1,20 @@
-import type { ReactNode } from 'react'
+import type { ComponentChildren } from 'preact'
 import torii from '../assets/figurines/torii.webp'
 
 /** Décor japonais : soleil levant, mont Fuji, torii. Purement décoratif. */
-export function Scene({ children }: { children?: ReactNode }) {
+export function Scene({ children }: { children?: ComponentChildren }) {
   return (
     <div className="scene" aria-hidden="true">
       <svg viewBox="0 0 350 330" preserveAspectRatio="xMidYMax slice" fill="none">
         <defs>
           <radialGradient id="sun" cx=".36" cy=".3" r=".8">
-            <stop stopColor="#FF7A5C" /><stop offset=".5" stopColor="#D9382B" /><stop offset="1" stopColor="#8E1E17" />
+            <stop stop-color="#FF7A5C" /><stop offset=".5" stop-color="#D9382B" /><stop offset="1" stop-color="#8E1E17" />
           </radialGradient>
           <linearGradient id="far" x1="0" x2="1">
             <stop className="scene-far-light" /><stop offset=".48" className="scene-far" /><stop offset=".6" className="scene-far-dark" />
           </linearGradient>
           <linearGradient id="snow" x1="0" x2="1">
-            <stop stopColor="#FFFFFF" /><stop offset=".55" stopColor="#F1EFF6" /><stop offset="1" stopColor="#B9BEDB" />
+            <stop stop-color="#FFFFFF" /><stop offset=".55" stop-color="#F1EFF6" /><stop offset="1" stop-color="#B9BEDB" />
           </linearGradient>
           <linearGradient id="ground" x2="0" y2="1">
             <stop className="scene-ground-light" /><stop offset=".6" className="scene-ground" />

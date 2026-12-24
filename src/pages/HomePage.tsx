@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { MAIN_LOOK } from '../data/themes'
 import { Level, LEVEL_LABELS } from '../types/quiz'
 import type { QuizConfig } from '../types/quiz'
@@ -47,13 +47,27 @@ export function HomePage() {
       </section>
 
       <section className="stack">
+        <h2>Devine la technique</h2>
+        <div className="row">
+          <Link className="tile theme-card guess-card" style={{ backgroundColor: '#4E6B2E' }} to="/devine?mode=indices">
+            <Figure look={{ figure: 'ronin', belt: 'orange' }} />
+            <span>Par indices<small>Compare et déduis</small></span>
+          </Link>
+          <Link className="tile theme-card guess-card" style={{ backgroundColor: '#6B3FA0' }} to="/devine?mode=description">
+            <Figure look={{ figure: 'calligraphe', belt: 'yellow' }} />
+            <span>Par description<small>Lis et retrouve</small></span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="stack">
         <h2>Jouer à ton niveau</h2>
         <div className="row">
           {Object.values(Level).map(level => (
             <Link
               key={level}
               className="tile tile-center"
-              style={{ padding: '12px 4px', fontSize: 14 }}
+              style={{ padding: '12px 2px', fontSize: '13.5px' }}
               to="/quiz"
               state={play({ count: 10, level })}
             >

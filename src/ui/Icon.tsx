@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentChildren } from 'preact'
 
 const PATHS = {
   x: <><path d="M6 6l12 12M18 6L6 18"/></>,
@@ -16,8 +16,11 @@ const PATHS = {
   heart: <><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></>,
   home: <><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></>,
   down: <><path d="M5 9l7 7 7-7"/></>,
+  fall: <><path d="M12 5v14M6 13l6 6 6-6"/></>,
+  up: <><path d="M12 19V5M6 11l6-6 6 6"/></>,
+  near: <><path d="M5 9.5q3.5-3 7 0t7 0M5 15.5q3.5-3 7 0t7 0"/></>,
   half: <><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></>,
-} satisfies Record<string, ReactNode>
+} satisfies Record<string, ComponentChildren>
 
 export type IconName = keyof typeof PATHS
 
@@ -31,9 +34,9 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
     >
       {PATHS[name]}
     </svg>

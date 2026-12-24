@@ -4,5 +4,5 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.
 window.matchMedia ??= (media: string) => Object.assign(new EventTarget(), {
   media, matches: false, onchange: null, addListener() {}, removeListener() {},
 }) as MediaQueryList
-// Les Chrome récents renvoient une promesse : un effet React ne doit pas la retourner.
+// Les Chrome récents renvoient une promesse : un effet Preact ne doit pas la retourner.
 window.scrollTo = (() => Promise.resolve()) as unknown as typeof window.scrollTo

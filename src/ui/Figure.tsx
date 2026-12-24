@@ -24,6 +24,6 @@ export function preloadMoods(look: FigureLook): void {
 /** Figurine de la charte, purement décorative. `size` est sa hauteur en pixels. */
 export function Figure({ look, mood, size }: { look: FigureLook; mood?: Mood; size?: number }) {
   return (
-    <img className="figure" alt="" src={figureUrl(look, mood)} width={440} height={500} style={size ? { height: size } : undefined} />
+    <img className="figure" alt="" src={figureUrl(look, mood)} width={440} height={500} style={size ? { height: `${size}px` } : undefined} />
   )
 }

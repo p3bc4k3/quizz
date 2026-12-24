@@ -58,16 +58,16 @@ const tube = (points, r) =>
 const lathe = (points, start = 0, length = Math.PI * 2) =>
   new THREE.LatheGeometry(points.map(p => new THREE.Vector2(...p)), 96, start, length)
 
-const HEAD = [1.02, 0.84, 0.86]
+const HEAD = [1.06, 0.94, 0.94]
 const HEAD_Y = 2.12
-const POWER = 3
+const POWER = 2.25
 /** Profondeur de la surface avant de la tête au point (x, y). */
 const faceZ = (x, y) =>
   HEAD[2] * Math.max(0, 1 - Math.abs(x / HEAD[0]) ** POWER - Math.abs(y / HEAD[1]) ** POWER) ** (1 / POWER)
-const BODY = [0.56, 0.58, 0.4]
+const BODY = [0.6, 0.6, 0.47]
 const BODY_Y = 0.92
 const bodyZ = (x, y) =>
-  BODY[2] * Math.max(0, 1 - Math.abs(x / BODY[0]) ** 2.6 - Math.abs((y - BODY_Y) / BODY[1]) ** 2.6) ** (1 / 2.6)
+  BODY[2] * Math.max(0, 1 - Math.abs(x / BODY[0]) ** 2.3 - Math.abs((y - BODY_Y) / BODY[1]) ** 2.3) ** (1 / 2.3)
 
 /** Coque posée sur la tête : visible là où `mask` vaut 1, cachée dessous là où il vaut 0. */
 const shell = (material, thickness, mask) =>
@@ -116,7 +116,7 @@ function helmet(bowl, rim, plate) {
 
 function armour(color) {
   const g = new THREE.Group()
-  const plate = blob(BODY, 2.6, (x, y) => 0.94 + 0.2 * step(-0.32, -0.22, y) * step(0.72, 0.6, y))
+  const plate = blob(BODY, 2.3, (x, y) => 0.94 + 0.2 * step(-0.32, -0.22, y) * step(0.72, 0.6, y))
   g.add(mesh(plate, plastic(color), [0, BODY_Y, 0]))
   for (const y of [0.92, 1.09]) {
     const pts = []
@@ -125,8 +125,8 @@ function armour(color) {
   }
   for (const s of [-1, 1]) {
     const sode = new THREE.Group()
-    sode.add(mesh(box(0.42, 0.42, 0.42, 0.1), plastic(color)))
-    for (const y of [-0.09, 0.08]) sode.add(mesh(box(0.45, 0.05, 0.45, 0.02), plastic(GOLD), [0, y, 0]))
+    sode.add(mesh(box(0.46, 0.44, 0.46, 0.18), plastic(color)))
+    for (const y of [-0.09, 0.08]) sode.add(mesh(box(0.49, 0.06, 0.49, 0.029), plastic(GOLD), [0, y, 0]))
     sode.position.set(s * 0.7, 1.06, 0.02)
     sode.rotation.z = s * 0.5
     g.add(sode)
@@ -147,7 +147,7 @@ const CHARACTERS = {
     head: () => [
       fringe(HAIR),
       shell(cloth('#FFFFFF'), 0.13, (x, y) => step(0.36, 0.41, y) * step(0.7, 0.65, y)),
-      mesh(blob([0.13, 0.13, 0.05]), plastic(RED), [0, 0.45, faceZ(0, 0.45) * 1.12]),
+      mesh(blob([0.13, 0.13, 0.05]), plastic(RED), [0, 0.52, faceZ(0, 0.52) * 1.13 + 0.03], [-0.45, 0, 0]),
       mesh(box(0.5, 0.17, 0.07, 0.03), cloth('#FFFFFF'), [1.22, 0.55, -0.3], [0.2, 0.3, 0.5]),
       mesh(box(0.46, 0.17, 0.07, 0.03), cloth('#FFFFFF'), [1.24, 0.3, -0.32], [0.2, 0.3, -0.25]),
     ],
@@ -242,10 +242,10 @@ const CHARACTERS = {
     skin: '#CF9361', jacket: WHITE, lapel: '#DEDBD3', trousers: WHITE,
     head: () => [helmet('#2E2D38', '#22212A', '#FFC94D')],
     gear: () => [
-      ...[-1, 1].map(s => mesh(tube([[s * 0.34, 1.36, 0.22], [s * 0.2, 1.12, bodyZ(0.2, 1.12) + 0.05], [0, 0.88, 0.45]], 0.05), plastic(RED))),
-      mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.07, 48), metal(GOLD), [0, 0.82, 0.48], [Math.PI / 2, 0, 0]),
-      mesh(new THREE.TorusGeometry(0.2, 0.03, 12, 48), metal('#FFD879'), [0, 0.82, 0.52]),
-      mesh(starGeometry(0.12), metal('#FFE9A8'), [0, 0.82, 0.515]),
+      ...[-1, 1].map(s => mesh(tube([[s * 0.34, 1.36, 0.22], [s * 0.2, 1.12, bodyZ(0.2, 1.12) + 0.05], [0, 1.0, 0.53]], 0.05), plastic(RED))),
+      mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.07, 48), metal(GOLD), [0, 0.9, 0.56], [Math.PI / 2, 0, 0]),
+      mesh(new THREE.TorusGeometry(0.2, 0.03, 12, 48), metal('#FFD879'), [0, 0.9, 0.6]),
+      mesh(starGeometry(0.12), metal('#FFE9A8'), [0, 0.9, 0.595]),
     ],
   },
 }
@@ -297,13 +297,13 @@ function buildFigure(name, belt, mood) {
   root.add(head)
 
   // Corps : veste, manches, pantalon, pieds
-  root.add(mesh(blob(BODY, 2.6), cloth(c.jacket), [0, BODY_Y, 0]))
-  root.add(mesh(blob([0.6, 0.2, 0.43], 2.8), cloth(c.jacket), [0, 0.52, 0]))
+  root.add(mesh(blob(BODY, 2.3), cloth(c.jacket), [0, BODY_Y, 0]))
+  root.add(mesh(blob([0.63, 0.24, 0.5], 2.3), cloth(c.jacket), [0, 0.52, 0]))
   for (const s of [-1, 1]) {
-    root.add(mesh(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), cloth(c.jacket), [s * 0.66, 0.96, 0.05], [-0.25, 0, s * 0.55]))
-    root.add(mesh(ball(0.15), plastic(c.skin), [s * 0.88, 0.66, 0.16]))
-    root.add(mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.42, 36), cloth(c.trousers), [s * 0.28, 0.28, 0]))
-    root.add(mesh(blob([0.25, 0.12, 0.33], 2.4), plastic(c.skin), [s * 0.29, 0.1, 0.1]))
+    root.add(mesh(new THREE.CapsuleGeometry(0.215, 0.3, 14, 32), cloth(c.jacket), [s * 0.66, 0.96, 0.05], [-0.25, 0, s * 0.55]))
+    root.add(mesh(ball(0.18), plastic(c.skin), [s * 0.9, 0.66, 0.18]))
+    root.add(mesh(new THREE.CapsuleGeometry(0.27, 0.16, 14, 36), cloth(c.trousers), [s * 0.28, 0.28, 0]))
+    root.add(mesh(blob([0.27, 0.16, 0.34], 2), plastic(c.skin), [s * 0.29, 0.13, 0.1]))
     const lapel = [0, 0.25, 0.5, 0.75, 1].map(t => {
       const x = s * (0.3 - 0.4 * t)
       const y = 1.36 - 0.68 * t
@@ -314,9 +314,9 @@ function buildFigure(name, belt, mood) {
 
   // Ceinture nouée
   const color = plastic(BELTS[belt], { roughness: 0.6, clearcoat: 0.2 })
-  root.add(mesh(blob([0.6, 0.12, 0.45], 3.2), color, [0, 0.68, 0]))
-  root.add(mesh(box(0.24, 0.2, 0.16, 0.06), color, [0, 0.68, 0.47]))
-  for (const s of [-1, 1]) root.add(mesh(box(0.13, 0.42, 0.06, 0.025), color, [s * 0.13, 0.46, 0.49], [-0.12, 0, s * 0.42]))
+  root.add(mesh(blob([0.66, 0.13, 0.54], 2.6), color, [0, 0.68, 0]))
+  root.add(mesh(box(0.26, 0.22, 0.18, 0.09), color, [0, 0.68, 0.55]))
+  for (const s of [-1, 1]) root.add(mesh(box(0.14, 0.4, 0.08, 0.039), color, [s * 0.13, 0.46, 0.56], [-0.12, 0, s * 0.42]))
 
   if (c.gear) root.add(...c.gear())
   root.rotation.y = -0.3

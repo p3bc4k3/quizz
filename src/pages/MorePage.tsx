@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from 'preact/hooks'
 import { KofiButton } from '../components/KofiButton'
 import { getAppearance, setAppearance } from '../lib/appearance'
 import type { Appearance } from '../lib/appearance'

@@ -2,8 +2,7 @@ import { copyFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import preact from '@preact/preset-vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // GitHub Pages ne sert que des fichiers réels : on crée une page par adresse
@@ -28,8 +27,7 @@ function staticRoutes(routes: string[]): Plugin {
 
 export default defineConfig({
   plugins: [
-    react(),
-    tailwindcss(),
+    preact(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png', 'icons/*.svg'],
@@ -38,7 +36,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
       },
     }),
-    staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'revision', 'plus']),
+    staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'devine', 'revision', 'plus']),
   ],
   base: '/',
   test: {

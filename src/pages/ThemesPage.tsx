@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { BELT_LOOK, BELT_THEME_COLOR, THEMES } from '../data/themes'
 import { isClubUnlocked } from '../lib/clubAccess'
 import { getPool } from '../lib/session'

@@ -1,5 +1,5 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useReducer, useRef, useState } from 'preact/hooks'
+import { Redirect, useNavigation } from '../lib/router'
 import { MAIN_LOOK, BELT_LOOK, getTheme, themeOfCategory } from '../data/themes'
 import { getRecentQuestions, rememberQuestion } from '../lib/recentQuestions'
 import { buildSession } from '../lib/session'
@@ -25,13 +25,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 }
 
 export function QuizPage() {
-  const config = (useLocation().state as { config?: QuizConfig } | null)?.config
-  if (!config) return <Navigate to="/" replace />
+  const config = (useNavigation().state as { config?: QuizConfig } | null)?.config
+  if (!config) return <Redirect to="/" />
   return <Game config={{ ...config, count: config.count || 10 }} />
 }
 
 function Game({ config }: { config: QuizConfig }) {
-  const navigate = useNavigate()
+  const { navigate } = useNavigation()
   const [questions] = useState(() => buildSession(config, getRecentQuestions()))
   const [startedAt] = useState(() => Date.now())
   const [{ index, answers }, dispatch] = useReducer(gameReducer, { index: 0, answers: [] })
@@ -57,7 +57,7 @@ function Game({ config }: { config: QuizConfig }) {
     (config.category ? BELT_LOOK : MAIN_LOOK)
   useEffect(() => preloadMoods(look), [look])
 
-  if (!question) return <Navigate to="/" replace />
+  if (!question) return <Redirect to="/" />
 
   function choose(choice: AnswerIndex) {
     if (!question || answered) return

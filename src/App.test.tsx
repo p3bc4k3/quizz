@@ -1,8 +1,10 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
 import { ALL_QUESTIONS } from './data/questions'
+import { TECHNIQUES, techniqueName } from './data/techniques'
+import { dailyTechnique } from './lib/guess'
 
 const user = userEvent.setup()
 const click = (name: RegExp) => user.click(screen.getByRole('button', { name }))
@@ -137,4 +139,48 @@ it('retient l’apparence choisie', async () => {
 it.each(['/quiz', '/result', '/inconnue'])('ramène %s à l’accueil sans partie', path => {
   open(path)
   expect(screen.getByRole('link', { name: /Jouer maintenant/ })).toBeTruthy()
+})
+
+async function guess(id: string) {
+  await user.type(screen.getByRole('textbox', { name: /Nom de la technique/ }), id)
+  await user.click(screen.getAllByRole('button', { name: techniqueName(id) })[0]!)
+}
+
+it('devine la technique du jour par indices, et la retrouve après un rechargement', async () => {
+  const target = dailyTechnique('indices')
+  const wrong = TECHNIQUES.filter(t => t.id !== target.id).slice(0, 4)
+  open('/')
+  await follow(/Par indices/)
+  await guess(wrong[0]!.id)
+  expect(document.querySelectorAll('.guess')).toHaveLength(1)
+  expect(document.querySelectorAll('.clue')).toHaveLength(4)
+  cleanup()
+  open('/devine?mode=indices')
+  expect(document.querySelectorAll('.guess')).toHaveLength(1)
+  for (const t of wrong.slice(1)) await guess(t.id)
+  expect(screen.getByText(target.description)).toBeTruthy() // aide débloquée
+  await guess(target.id)
+  expect(screen.getByRole('heading', { name: techniqueName(target.id) })).toBeTruthy()
+  expect(screen.getByText(/Trouvée en 5 essais/)).toBeTruthy()
+})
+
+it('devine par description, abandonne, puis joue une partie libre', async () => {
+  const target = dailyTechnique('description')
+  open('/devine?mode=description')
+  expect(screen.getByText(target.description)).toBeTruthy()
+  await guess(TECHNIQUES.find(t => t.id !== target.id)!.id)
+  await click(/Voir la réponse/)
+  expect(screen.getByRole('heading', { name: techniqueName(target.id) })).toBeTruthy()
+  await click(/Une autre technique/)
+  expect(screen.getByText('Partie libre')).toBeTruthy()
+  expect(document.querySelectorAll('.guess')).toHaveLength(0)
+  expect(screen.queryByText(target.description)).toBeNull()
+})
+
+it('revient en arrière avec le bouton du téléphone', async () => {
+  open('/')
+  await follow(/Thèmes/)
+  await follow(/^Histoire/)
+  window.history.back()
+  expect(await screen.findByRole('heading', { name: 'Thèmes' })).toBeTruthy()
 })

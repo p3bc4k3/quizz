@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { useState } from 'preact/hooks'
+import type { ComponentChildren } from 'preact'
+import { Link, Redirect, useSearchParams } from '../lib/router'
 import { BELTS, BELT_LOOK, BELT_THEME_COLOR, getTheme } from '../data/themes'
 import { isClubUnlocked } from '../lib/clubAccess'
 import { getFormats, getPool } from '../lib/session'
@@ -13,7 +13,7 @@ import { Heading } from '../ui/Layout'
 const FORMAT_LABELS: Record<number, string> = { 5: 'Rapide', 10: 'Classique', 20: 'Expert' }
 const SHORT_LEVELS: Record<Level, string> = { ...LEVEL_LABELS, [Level.INTERMEDIAIRE]: 'Interm.' }
 
-function Choices({ legend, children }: { legend: string; children: ReactNode }) {
+function Choices({ legend, children }: { legend: string; children: ComponentChildren }) {
   return (
     <fieldset className="choices">
       <legend>{legend}</legend>
@@ -24,15 +24,15 @@ function Choices({ legend, children }: { legend: string; children: ReactNode }) 
 
 /** Réglage d'une partie : /partie?theme=histoire ou /partie?ceinture=GRADE_VERTE */
 export function SetupPage() {
-  const [params] = useSearchParams()
+  const params = useSearchParams()
   const theme = getTheme(params.get('theme'))
   const belt = BELTS.find(b => b.category === params.get('ceinture'))
   const [part, setPart] = useState<Category>()
   const [level, setLevel] = useState<Level>()
   const [wanted, setWanted] = useState(10)
 
-  if (!theme && !belt) return <Navigate to="/themes" replace />
-  if (belt && !isClubUnlocked()) return <Navigate to="/grades" replace />
+  if (!theme && !belt) return <Redirect to="/themes" />
+  if (belt && !isClubUnlocked()) return <Redirect to="/grades" />
 
   const scope = belt ? { category: belt.category } : { themeId: theme?.id, category: part }
   const formats = getFormats(getPool({ ...scope, level }).length)

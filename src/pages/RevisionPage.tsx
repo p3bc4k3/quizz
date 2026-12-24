@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from 'preact/hooks'
+import { Link } from '../lib/router'
 import { REVISION_CARDS } from '../data/revisionCards'
 import { MAIN_LOOK, themeOfCategory } from '../data/themes'
 import { Figure } from '../ui/Figure'
