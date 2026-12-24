@@ -36,7 +36,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
       },
     }),
-    staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'devine', 'revision', 'plus']),
+    staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'devine', 'revision', 'progres', 'plus']),
   ],
   base: '/',
   test: {

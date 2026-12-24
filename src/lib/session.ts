@@ -53,11 +53,14 @@ export function getFormats(available: number): number[] {
   return formats
 }
 
-export function buildSession(config: QuizConfig, recentIds: readonly string[] = []): Question[] {
-  return pickQuestions(getPool(config), config.count, recentIds).map(shuffleOptions)
+/** `reviewIds` : les questions ratées, pour une partie « À revoir ». */
+export function buildSession(config: QuizConfig, recentIds: readonly string[] = [], reviewIds: readonly string[] = []): Question[] {
+  const pool = getPool(config).filter(q => !config.review || reviewIds.includes(q.id))
+  return pickQuestions(pool, config.count, recentIds).map(shuffleOptions)
 }
 
-export function describeConfig({ themeId, category, level }: QuizConfig): string {
+export function describeConfig({ themeId, category, level, review }: QuizConfig): string {
+  if (review) return 'Questions à revoir'
   const subject = category ? CATEGORY_LABELS[category] : getTheme(themeId)?.label
   const parts = [subject, level && `niveau ${LEVEL_LABELS[level].toLowerCase()}`].filter(Boolean)
   return parts.length > 0 ? parts.join(', ') : 'Tous les thèmes'

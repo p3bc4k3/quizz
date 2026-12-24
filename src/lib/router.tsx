@@ -21,7 +21,7 @@ function read(): Location {
 }
 
 /** Les onglets sont au premier niveau, les autres écrans s'ouvrent par-dessus. */
-const depth = (path: string) => (['/', '/themes', '/revision', '/plus'].includes(path) ? 0 : 1)
+const depth = (path: string) => (['/', '/themes', '/revision', '/progres', '/plus'].includes(path) ? 0 : 1)
 /** Sens de l'animation d'entrée du prochain écran, lu par src/index.css. */
 const setDirection = (direction: 'forward' | 'back') => (document.documentElement.dataset.nav = direction)
 

@@ -13,6 +13,7 @@ Mini-site mobile-first pour le **Comité Départemental de Judo de l'Hérault (C
 - Partie mélangée en une touche (5, 10 ou 20 questions), ou réglée par thème, niveau et longueur
 - Devine la technique : par indices comparés ou par description, avec une technique du jour et des parties libres
 - Thème clair ou sombre, figurines originales dans un univers samouraï
+- Progression enregistrée sur l'appareil : points, niveaux, jours d'affilée, badges et questions à revoir (règles dans `src/lib/progress.ts`)
 - Correction immédiate avec explication
 - Score en temps réel + résultat final avec message motivant
 - Partage du score via API native (Web Share) ou copie dans le presse-papiers

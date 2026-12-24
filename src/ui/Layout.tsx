@@ -8,6 +8,7 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Jouer', icon: 'play' },
   { to: '/themes', label: 'Thèmes', icon: 'grid' },
   { to: '/revision', label: 'Réviser', icon: 'book' },
+  { to: '/progres', label: 'Progrès', icon: 'trophy' },
   { to: '/plus', label: 'Plus', icon: 'more' },
 ]
 

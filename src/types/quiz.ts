@@ -49,6 +49,8 @@ export interface QuizConfig {
   /** Partie d'un thème, ou ceinture du programme des grades. */
   category?: Category
   level?: Level
+  /** Seulement les questions ratées, à revoir. */
+  review?: boolean
 }
 
 export interface AnswerRecord {

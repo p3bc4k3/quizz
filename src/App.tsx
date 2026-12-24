@@ -4,6 +4,7 @@ import { GradesPage } from './pages/GradesPage'
 import { GuessPage } from './pages/GuessPage'
 import { HomePage } from './pages/HomePage'
 import { MorePage } from './pages/MorePage'
+import { ProgressPage } from './pages/ProgressPage'
 import { QuizPage } from './pages/QuizPage'
 import { ResultPage } from './pages/ResultPage'
 import { RevisionPage } from './pages/RevisionPage'
@@ -21,6 +22,7 @@ const PAGES: Record<string, ComponentType> = {
   '/result': ResultPage,
   '/devine': GuessPage,
   '/revision': RevisionPage,
+  '/progres': ProgressPage,
   '/plus': MorePage,
 }
 

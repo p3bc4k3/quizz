@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'preact/hooks'
 import { Redirect, useNavigation } from '../lib/router'
 import { MAIN_LOOK, BELT_LOOK, getTheme, themeOfCategory } from '../data/themes'
 import { getRecentQuestions, rememberQuestion } from '../lib/recentQuestions'
+import { answerPoints, readProgress, recordAnswer, recordGame } from '../lib/progress'
 import { buildSession } from '../lib/session'
 import { CATEGORY_LABELS } from '../types/quiz'
 import type { AnswerIndex, AnswerRecord, Question, QuizConfig } from '../types/quiz'
@@ -33,7 +34,8 @@ export function QuizPage() {
 
 function Game({ config }: { config: QuizConfig }) {
   const { navigate } = useNavigation()
-  const [questions] = useState(() => buildSession(config, getRecentQuestions()))
+  const [before] = useState(readProgress)
+  const [questions] = useState(() => buildSession(config, getRecentQuestions(), before.review))
   const [startedAt] = useState(() => Date.now())
   const [{ index, answers }, dispatch] = useReducer(gameReducer, { index: 0, answers: [] })
   const quitDialog = useRef<HTMLDialogElement>(null)
@@ -43,6 +45,8 @@ function Game({ config }: { config: QuizConfig }) {
   const question = questions[index]
   const answer = answers[index]
   const answered = answer !== undefined
+  // Bonnes réponses d'affilée, jusqu'à la dernière donnée
+  const run = answers.length - 1 - answers.map(a => a.isCorrect).lastIndexOf(false)
 
   // Le clavier et les lecteurs d'écran suivent la partie : question, puis bouton Continuer.
   useEffect(() => {
@@ -63,6 +67,7 @@ function Game({ config }: { config: QuizConfig }) {
   function choose(choice: AnswerIndex) {
     if (!question || answered) return
     rememberQuestion(question.id)
+    recordAnswer(question, choice === question.correctIndex ? run + 1 : 0)
     dispatch({ type: 'ANSWER', choice, question })
   }
 
@@ -72,7 +77,8 @@ function Game({ config }: { config: QuizConfig }) {
       return
     }
     const session = { config, questions, answers, startedAt, finishedAt: Date.now() }
-    navigate('/result', { state: { session }, replace: true })
+    const gain = recordGame(before, questions.length, good)
+    navigate('/result', { state: { session, gain }, replace: true })
   }
 
   const longText = question.explanation.length > 170
@@ -111,6 +117,7 @@ function Game({ config }: { config: QuizConfig }) {
       <div className="stage" aria-live="polite">
         {answer ? (
           <div className={`feedback ${answer.isCorrect ? 'ok' : 'ko'} ${longText ? 'long' : ''}`}>
+            {answer.isCorrect && <span className="points">+{answerPoints(question.level, run)} points</span>}
             {!longText && <Figure look={look} mood={answer.isCorrect ? 'happy' : 'sad'} live />}
             <div>
               <p className="feedback-title">

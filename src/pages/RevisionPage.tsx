@@ -1,16 +1,20 @@
 import { useState } from 'preact/hooks'
 import { Link } from '../lib/router'
 import { REVISION_CARDS } from '../data/revisionCards'
+import { readProgress } from '../lib/progress'
 import { MAIN_LOOK, themeOfCategory } from '../data/themes'
 import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 import { Heading, TabScreen } from '../ui/Layout'
+import { ReviewTile } from '../ui/ReviewTile'
 
 export function RevisionPage() {
   const [openId, setOpenId] = useState<string | null>(null)
+  const [review] = useState(() => readProgress().review.length)
   return (
     <TabScreen>
       <Heading title="Réviser" sub="Lis une fiche, puis teste-toi sur le thème." />
+      <ReviewTile count={review} />
       <div className="stack">
         {REVISION_CARDS.map(card => {
           const open = openId === card.id

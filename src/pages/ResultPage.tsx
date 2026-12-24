@@ -1,12 +1,15 @@
 import { useState } from 'preact/hooks'
 import { Link, Redirect, useNavigation } from '../lib/router'
 import { MAIN_LOOK } from '../data/themes'
+import { readProgress } from '../lib/progress'
+import type { Gain } from '../lib/progress'
 import { share } from '../lib/share'
 import { describeConfig } from '../lib/session'
 import type { QuizSession } from '../types/quiz'
 import type { BeltColor } from '../ui/Belt'
 import { CountUp } from '../ui/CountUp'
 import { Figure } from '../ui/Figure'
+import { GainCard } from '../ui/Progress'
 import { Petals } from '../ui/Petals'
 import { Icon } from '../ui/Icon'
 
@@ -25,7 +28,8 @@ function formatDuration(ms: number): string {
 }
 
 export function ResultPage() {
-  const session = (useNavigation().state as { session?: QuizSession } | null)?.session
+  const { session, gain } = (useNavigation().state ?? {}) as { session?: QuizSession; gain?: Gain }
+  const [review] = useState(() => readProgress().review.length)
   const [notice, setNotice] = useState('')
   if (!session) return <Redirect to="/" />
 
@@ -33,6 +37,8 @@ export function ResultPage() {
   const total = questions.length
   const score = answers.filter(a => a.isCorrect).length
   const pct = Math.round((score / total) * 100)
+  // Une partie « À revoir » se rejoue tant qu'il reste des questions ratées.
+  const again = config.review ? { ...config, ...(review > 0 ? { count: Math.min(review, 10) } : { review: false, count: 10 }) } : config
   const message = MESSAGES.find(m => pct >= m.min)!
   const subject = describeConfig(config)
   const duration = formatDuration(session.finishedAt - session.startedAt)
@@ -46,7 +52,7 @@ export function ResultPage() {
     <main className="screen fade-in">
       {moodOf(pct) === 'happy' && <Petals count={22} burst />}
       <div className="result-head">
-        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={moodOf(pct)} size={214} live />
+        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={moodOf(pct)} live />
         <h1>{message.title}</h1>
         <p>{message.body}</p>
       </div>
@@ -59,10 +65,12 @@ export function ResultPage() {
         </dl>
       </section>
 
+      {gain && <GainCard gain={gain} />}
+
       <div className="stack">
-        <Link className="btn btn-primary" to="/quiz" state={{ config }}>
+        <Link className="btn btn-primary" to="/quiz" state={{ config: again }}>
           <Icon name="redo" size={20} />
-          Rejouer
+          {config.review ? (review > 0 ? 'Continuer à revoir' : 'Jouer une partie') : 'Rejouer'}
         </Link>
         <div className="row">
           <button type="button" className="btn btn-secondary" onClick={handleShare}>

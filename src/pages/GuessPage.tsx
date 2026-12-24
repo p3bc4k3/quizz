@@ -5,12 +5,15 @@ import {
   compare, dailyTechnique, dayNumber, hintsFor, lastScope, loadDaily, randomTechnique, rememberScope, saveDaily, SCOPES, searchTechniques, seriesLabel, shareText, timeToNextDay,
 } from '../lib/guess'
 import type { Clue, GuessMode, Hint, Scope } from '../lib/guess'
+import { recordGuess } from '../lib/progress'
+import type { Gain } from '../lib/progress'
 import { Link, useSearchParams } from '../lib/router'
 import { copy, share } from '../lib/share'
 import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 import { Heading, pill } from '../ui/Layout'
 import { Petals } from '../ui/Petals'
+import { GainCard } from '../ui/Progress'
 
 const MODES: { id: GuessMode; label: string }[] = [
   { id: 'indices', label: 'Indices' },
@@ -80,6 +83,7 @@ function Round({ onDaily, ...round }: RoundProps & { onDaily: () => void }) {
   const [guesses, setGuesses] = useState(() => (daily ? loadDaily(mode, scope) : []))
   const found = guesses.includes(target.id)
   const [won, setWon] = useState(found)
+  const [gain, setGain] = useState<Gain>()
   useEffect(() => {
     if (!found || won) return
     const timer = setTimeout(() => setWon(true), WIN_DELAY[mode])
@@ -90,12 +94,13 @@ function Round({ onDaily, ...round }: RoundProps & { onDaily: () => void }) {
     const next = [...guesses, id]
     setGuesses(next)
     if (daily) saveDaily(mode, scope, next)
+    if (id === target.id) setGain(recordGuess(daily))
   }
 
   return (
     <>
       {won ? (
-        <Victory {...round} guesses={guesses} />
+        <Victory {...round} guesses={guesses} gain={gain} />
       ) : (
         <>
           {mode === 'description' && <blockquote className="card clue-text">{target.description}</blockquote>}
@@ -277,7 +282,7 @@ function Help({ mode, scope }: { mode: GuessMode; scope: Scope }) {
   )
 }
 
-function Victory({ mode, scope, target, daily, guesses, onNext }: RoundProps & { guesses: string[] }) {
+function Victory({ mode, scope, target, daily, guesses, gain, onNext }: RoundProps & { guesses: string[]; gain?: Gain }) {
   const [notice, setNotice] = useState('')
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -308,6 +313,7 @@ function Victory({ mode, scope, target, daily, guesses, onNext }: RoundProps & {
           {family.label}, {family.meaning}. {target.gokyo ? `Groupe ${target.gokyo} du Gokyo.` : target.kata ? 'Présentée dans le katame-no-kata.' : ''} À travailler avec ton professeur.
         </p>
       </section>
+      {gain && <GainCard gain={gain} />}
       {daily && <Countdown />}
       <div className="stack">
         <div className="row">

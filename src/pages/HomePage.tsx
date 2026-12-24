@@ -1,11 +1,17 @@
+import { useState } from 'preact/hooks'
 import { Link } from '../lib/router'
 import { MAIN_LOOK } from '../data/themes'
+import { currentStreak, levelOf, readProgress } from '../lib/progress'
+import { plural } from '../lib/text'
 import { Level, LEVEL_LABELS } from '../types/quiz'
 import type { QuizConfig } from '../types/quiz'
+import { Belt } from '../ui/Belt'
 import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 import { Heading, TabScreen } from '../ui/Layout'
 import { Petals } from '../ui/Petals'
+import { Bar } from '../ui/Progress'
+import { ReviewTile } from '../ui/ReviewTile'
 import { Scene } from '../ui/Scene'
 
 const FORMATS = [
@@ -17,9 +23,26 @@ const FORMATS = [
 const play = (config: QuizConfig) => ({ config })
 
 export function HomePage() {
+  const [progress] = useState(readProgress)
+  const level = levelOf(progress.points)
+  const streak = currentStreak(progress)
   return (
     <TabScreen>
       <Heading title="Salut, judoka !" sub="On monte sur le tatami ?" />
+
+      <Link className="tile level-strip" to="/progres">
+        <Belt left={level.belt} />
+        <span>
+          <b>{level.label}</b>
+          <small>{plural(progress.points, 'point')}</small>
+          <Bar value={level.ratio} />
+        </span>
+        <span className={streak > 0 ? 'streak lit' : 'streak'}>
+          <Icon name="flame" size={20} />
+          {streak}
+          <span className="sr-only"> {streak > 1 ? 'jours' : 'jour'} d’affilée</span>
+        </span>
+      </Link>
 
       <section className="hero">
         <Scene>
@@ -47,6 +70,8 @@ export function HomePage() {
           ))}
         </div>
       </section>
+
+      <ReviewTile count={progress.review.length} />
 
       <section className="stack">
         <h2>Devine la technique</h2>
