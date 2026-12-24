@@ -311,7 +311,8 @@ const ARMS = {
 const GESTURES = {
   ippon: { hand: [1.34, 2.72, 0.75], open: true },
   wazaari: { hand: [1.62, 1.24, 0.12] },
-  osaekomi: { hand: [1.42, 0.62, 0.75] },
+  yuko: { hand: [1.32, 0.46, 0.12] },
+  osaekomi: { hand: [0.86, 0.72, 1.2] },
   shido: { hand: [1.42, 1.36, 0.8], finger: true },
 }
 

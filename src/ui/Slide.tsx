@@ -42,7 +42,7 @@ export function SlideContent({ slide, look, live }: { slide: Slide; look: Figure
           <h2>{title}</h2>
           {sub && <p>{sub}</p>}
         </header>
-        {numbers?.map(([value, label]) => <p key={value} className="number"><b>{value}</b>{label}</p>)}
+        {numbers?.map(([value, label]) => <p key={value} className={numbers.length > 2 ? 'number inline' : 'number'}><b>{value}</b>{label}</p>)}
         {belts && (
           <ul className="belts">
             {belts.map(b => <li key={b.label}><Belt left={b.left} right={b.right} /><span><b>{b.label}</b>{b.sub && <small>{b.sub}</small>}</span></li>)}
