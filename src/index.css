@@ -220,22 +220,24 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .slide-card { flex: 0 0 100%; padding: 0 var(--gutter) 4px; scroll-snap-align: center; scroll-snap-stop: always; }
 /* Une scène colorée, puis une feuille claire avec le contenu */
 .slide-card > div {
-  height: 100%; border-radius: 36px; overflow: hidden auto; background: var(--card); display: flex; flex-direction: column;
+  --lap: 26px; /* débord de la feuille sur l'image */
+  position: relative; height: 100%; border-radius: 36px; overflow: hidden auto; scrollbar-width: none; background: var(--card); display: flex; flex-direction: column;
   box-shadow: 0 1px 0 var(--edge), 0 10px 24px -14px rgb(0 0 0 / .45);
 }
 .slide-art {
-  position: relative; flex: 1 1 0; min-height: 92px;
+  /* L'image reste entière : si le texte est long, c'est lui qui défile par-dessus. */
+  position: sticky; top: 0; flex: 1 0 auto; min-height: max(150px, 44%);
   background: radial-gradient(85% 75% at 50% 45%, rgb(255 255 255 / .27), rgb(255 255 255 / .13) 45%, transparent), linear-gradient(rgb(255 255 255 / .07), rgb(0 0 0 / .16)), var(--theme, #3A3A48);
 }
 .slide-art::before { content: ''; position: absolute; inset: 0; background: var(--waves); opacity: .5; mask-image: linear-gradient(#000, transparent 70%); -webkit-mask-image: linear-gradient(#000, transparent 70%); }
-.slide-art > .art, .slide-art > .figure { position: absolute; inset: 0; margin: auto; height: min(290px, 100% - 12px); max-width: 100%; }
-.slide-art > .figure { height: min(230px, 100% - 20px); }
+.slide-art > .art, .slide-art > .figure { position: absolute; inset: 0 0 var(--lap); margin: auto; height: min(290px, 100% - var(--lap) - 8px); max-width: 100%; }
+.slide-art > .figure { height: min(230px, 100% - var(--lap) - 14px); }
 .art { display: block; width: auto; aspect-ratio: 1; object-fit: contain; }
 /* Le nom en japonais, au pinceau, de haut en bas */
 .kanji { position: absolute; top: 14px; right: 16px; writing-mode: vertical-rl; font: 400 31px/1 'Yuji Boku', serif; color: rgb(255 255 255 / .92); }
 .slide-body {
   --tint: color-mix(in srgb, var(--theme) 45%, #FFFFFF); --hair: color-mix(in srgb, var(--line) 60%, transparent);
-  position: relative; display: flex; flex-direction: column; gap: 12px; margin-top: -26px; padding: 20px 20px 20px; border-radius: 26px 26px 0 0; background: var(--card); font-size: 15px; line-height: 21px;
+  position: relative; flex: none; display: flex; flex-direction: column; gap: 12px; margin-top: calc(var(--lap) * -1); padding: 20px 20px 20px; border-radius: 26px 26px 0 0; background: var(--card); font-size: 15px; line-height: 21px;
 }
 .slide-body > header { display: flex; flex-direction: column-reverse; }
 .slide-body h2 { font-size: 23px; line-height: 28px; letter-spacing: -.025em; text-wrap: balance; }
@@ -270,9 +272,9 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .belts:has(> :nth-child(5)) .belt { width: 60px; }
 .flips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .flips > :last-child:nth-child(odd) { grid-column: span 2; }
-.flip { position: relative; height: 80px; perspective: 700px; }
+.flip { display: grid; min-height: 80px; perspective: 700px; }
 .flip > span {
-  position: absolute; inset: 0; padding: 6px 10px; border-radius: 20px; backface-visibility: hidden; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1);
+  grid-area: 1 / 1; padding: 6px 10px; border-radius: 20px; backface-visibility: hidden; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 17px; font-weight: 700; text-wrap: balance;
 }
 .flip-front { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); }
@@ -282,13 +284,19 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .flip.turned .flip-front { transform: rotateY(-180deg); }
 .flip.turned .flip-back { transform: none; }
 .tip { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); }
-.slide-body:first-child { flex: 1; min-height: 0; margin-top: 0; }
-.pictures { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 14px 10px; }
+.slide-body:first-child { flex: 1 0 auto; margin-top: 0; }
+.pictures { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 14px 10px; }
 .pictures li { min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 15px; line-height: 19px; }
-.pictures span { flex: 1; overflow: hidden; min-height: 60px; width: 100%; margin-bottom: 7px; padding: 4px; border-radius: 22px; background: radial-gradient(70% 70% at 50% 45%, rgb(255 255 255 / .28), transparent), var(--theme); display: grid; place-items: center; }
-.pictures .art { width: 100%; height: 100%; min-height: 0; transform: scale(1.12); }
+.pictures span { flex: 1; overflow: hidden; position: relative; min-height: 132px; width: 100%; margin-bottom: 7px; padding: 4px; border-radius: 22px; background: radial-gradient(70% 70% at 50% 45%, rgb(255 255 255 / .28), transparent), var(--theme); display: grid; place-items: center; }
+.pictures .art { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); transform: scale(1.12); }
 .pictures b { font-weight: 800; }
 .pictures small { font-size: 13px; line-height: 16px; min-height: 32px; color: var(--muted); }
+/* Il reste du texte plus bas : l'image se laisse recouvrir en le faisant monter. */
+.slide-card { position: relative; }
+.more {
+  position: absolute; left: 50%; bottom: 14px; translate: -50% 0; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  display: flex; align-items: center; gap: 6px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 800; box-shadow: 0 0 0 5px var(--card), 0 6px 18px rgb(0 0 0 / .3);
+}
 .fiche-foot { display: flex; align-items: center; gap: 12px; }
 .fiche-foot .icon-btn { width: 56px; height: 56px; }
 .fiche-foot .icon-btn:disabled { opacity: .4; }
@@ -301,7 +309,9 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .on li:nth-child(n + 4), .on .flip:nth-child(n + 4) { --n: 3; }
 @media (max-height: 740px) {
   .fiche { gap: 10px; padding-top: max(10px, env(safe-area-inset-top)); }
-  .slide-body { padding: 15px 16px 14px; gap: 8px; margin-top: -22px; font-size: 14px; line-height: 18px; }
+  .slide-body { padding: 15px 16px 14px; gap: 8px; font-size: 14px; line-height: 18px; }
+  .slide-card > div { --lap: 22px; }
+  .slide-art:has(+ .slide-body > .flips) { min-height: max(150px, 39%); }
   .slide-body h2 { font-size: 20px; line-height: 24px; }
   .slide-body header p { font-size: 12px; line-height: 16px; }
   .text { font-size: 15px; line-height: 20px; }
@@ -309,7 +319,7 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
   .keys i { width: 18px; height: 18px; }
   .dates li { padding-bottom: 7px; }
   .dates b { font-size: 15px; line-height: 19px; }
-  .flip { height: 66px; }
+  .flip { min-height: 66px; }
   .flip > .flip-back { padding-inline: 8px; font-size: 13px; line-height: 15px; }
   .flip-front i { font-size: 21px; line-height: 24px; margin-bottom: 2px; }
   .kanji { font-size: 26px; }
@@ -437,6 +447,9 @@ dialog[open] { animation: pop .3s ease-out; }
 }
 .feedback > div { flex: 1; min-width: 0; }
 .feedback > .figure { height: 104px; margin-left: -6px; }
+/* Le texte passe à côté puis sous la figurine, qui reste visible. */
+.feedback.long, .feedback.long > div { display: block; }
+.feedback.long > .figure { float: left; height: 84px; margin: 0 8px 0 -8px; }
 .feedback-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 18px; line-height: 24px; font-weight: 800; }
 .feedback.ok { background: var(--good-bg); }
 .feedback.ko { background: var(--bad-bg); }
@@ -472,7 +485,7 @@ dialog[open] { animation: pop .3s ease-out; }
   .question { font-size: 20px; line-height: 25px; }
   .question.long { font-size: 17px; line-height: 22px; }
   .question-theme { margin-bottom: 2px; }
-  .feedback > .figure { display: none; }
+  .feedback > .figure { height: 76px; }
   .scene .figure { height: 212px; }
   .scene .scene-gate { left: -14px; height: 100px; }
   .setup-art { min-height: 96px; }

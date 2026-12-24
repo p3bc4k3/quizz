@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { REVISION_CARDS } from '../data/revisionCards'
 import { MAIN_LOOK, themeOfCategory } from '../data/themes'
@@ -12,6 +13,35 @@ export function FichePage() {
   const id = useSearchParams().get('id')
   const card = REVISION_CARDS.find(c => c.id === id)
   return card ? <Fiche card={card} /> : <Redirect to="/revision" />
+}
+
+/** L'image et le texte d'une carte. Quand le texte ne tient pas, un bouton invite à le faire monter. */
+function Scene({ children }: { children: ComponentChildren }) {
+  const [more, setMore] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const check = () => {
+    const el = box.current
+    if (el) setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 6)
+  }
+
+  useEffect(() => {
+    check()
+    if (typeof ResizeObserver === 'undefined' || !box.current) return
+    const observer = new ResizeObserver(check)
+    for (const el of [box.current, ...box.current.children]) observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <>
+      <div ref={box} onScroll={check}>{children}</div>
+      {more && (
+        <button type="button" className="more" onClick={() => box.current?.scrollTo({ top: box.current.scrollHeight, behavior: getMotion() === 'reduced' ? 'auto' : 'smooth' })}>
+          Lire la suite<Icon name="down" size={16} />
+        </button>
+      )}
+    </>
+  )
 }
 
 /** Fiche de révision : des cartes illustrées, à faire glisser au doigt ou avec les boutons. */
@@ -50,7 +80,7 @@ function Fiche({ card }: { card: RevisionCard }) {
       >
         {card.slides.map((slide, i) => (
           <article key={slide.title} className={i === index ? 'slide-card on' : 'slide-card'}>
-            <div><SlideContent slide={slide} look={theme?.look ?? MAIN_LOOK} live={i === index} /></div>
+            <Scene><SlideContent slide={slide} look={theme?.look ?? MAIN_LOOK} live={i === index} /></Scene>
           </article>
         ))}
       </div>

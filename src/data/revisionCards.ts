@@ -208,8 +208,11 @@ export const REVISION_CARDS: RevisionCard[] = [
         words: [
           ['Ippon', 'Point entier, victoire immédiate', '一本'], ['Waza-ari', 'Demi-point (2 Waza-ari = Ippon)', '技有'],
           ['Yuko', 'Petit avantage, sous le Waza-ari', '有効'],
-          ['Shido', 'Avertissement', '指導'], ['Hansoku-make', 'Disqualification', '反則負け'],
         ],
+      },
+      {
+        title: 'L’arbitre sanctionne', sub: 'Les mots de l’arbitre', art: 'carton',
+        words: [['Shido', 'Avertissement', '指導'], ['Hansoku-make', 'Disqualification', '反則負け']],
       },
       { title: 'Les rôles', words: [['Tori', 'Celui qui exécute la technique', '取'], ['Uke', 'Celui qui reçoit la technique', '受']] },
       {
@@ -288,6 +291,11 @@ export const REVISION_CARDS: RevisionCard[] = [
         title: 'Hansoku-make', sub: 'Disqualification directe', kanji: '反則負け', art: 'carton', forbidden: true,
         points: [
           'Infraction grave mettant l’adversaire en danger', 'Kani-basami (ciseaux des jambes)', 'Kawazu-gake (projection en arrière avec jambe enroulée)',
+        ],
+      },
+      {
+        title: 'Les actions dangereuses', sub: 'Hansoku-make direct', art: 'interdit', forbidden: true,
+        points: [
           'Toute attaque susceptible de blesser la colonne vertébrale', 'Ude-garami appliqué dans le mauvais sens (coude)',
           'Porter l’adversaire au-delà de la verticale et le laisser tomber sur la tête',
         ],
