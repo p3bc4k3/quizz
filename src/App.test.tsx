@@ -121,10 +121,21 @@ it('confirme avant d’abandonner', async () => {
 
 it('passe d’une fiche de révision au thème', async () => {
   open('/revision')
-  await click(/Le judo en France/)
+  await follow(/Le judo en France/)
   expect(screen.getByRole('region').textContent).toContain('Kawaishi')
+  for (let i = 1; i < 8; i++) await click(/^Continuer$/)
   await follow(/Me tester/)
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Histoire')
+})
+
+it('retourne un mot et retient les cartes vues', async () => {
+  open('/fiche?id=rc-japonais')
+  const word = screen.getByRole('button', { name: /Hajime/ })
+  await user.click(word)
+  expect(word.getAttribute('aria-expanded')).toBe('true')
+  await click(/^Continuer$/)
+  await follow(/Fermer la fiche/)
+  expect(screen.getByRole('link', { name: /Mots japonais/ }).textContent).toContain('2 cartes sur 7')
 })
 
 it('retient l’apparence choisie', async () => {

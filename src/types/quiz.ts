@@ -1,3 +1,4 @@
+import type { BeltColor } from '../ui/Belt'
 export enum Category {
   HISTOIRE              = 'HISTOIRE',
   HISTOIRE_FRANCE       = 'HISTOIRE_FRANCE',
@@ -37,9 +38,32 @@ export interface Question {
 export interface RevisionCard {
   id: string
   title: string
-  content: string
   category: Category
-  emoji: string
+  /** Illustration de la couverture ; sinon le personnage du thème. */
+  cover?: string
+  slides: Slide[]
+}
+
+/** Une carte d'une fiche de révision : une idée, une illustration, et un contenu court. */
+export interface Slide {
+  title: string
+  sub?: string
+  /** Illustration de src/assets/fiches ; sinon le personnage du thème, animé. */
+  art?: string
+  /** Écriture japonaise du titre. */
+  kanji?: string
+  text?: string[]
+  /** Points à retenir ; `forbidden` : ce qui est interdit ; `ordered` : étapes dans l'ordre. */
+  points?: string[]
+  forbidden?: boolean
+  ordered?: boolean
+  /** Cartes à retourner : mot, sens, écriture japonaise. */
+  words?: [word: string, meaning: string, kanji?: string][]
+  dates?: [year: string, event: string][]
+  numbers?: [value: string, label: string][]
+  belts?: { left: BeltColor; right?: BeltColor; label: string; sub?: string }[]
+  /** Images légendées : illustration, geste, sens. */
+  pictures?: [art: string, label: string, meaning: string][]
 }
 
 /** Réglage d'une partie. Sans thème ni catégorie : toutes les questions. */

@@ -307,6 +307,55 @@ const ARMS = {
   up: { hand: [1.2, 1.98, 0.5], sleeve: [0.88, 1.5, 0.28], turn: [0.42, 0, 2.55], length: 0.56, plate: [0.76, 1.3, 0.2], tilt: 2.55 },
 }
 
+/** Gestes de l'arbitre : position de la main, bras tendu depuis l'épaule. */
+const GESTURES = {
+  ippon: { hand: [1.34, 2.72, 0.75], open: true },
+  wazaari: { hand: [1.62, 1.24, 0.12] },
+  osaekomi: { hand: [1.42, 0.62, 0.75] },
+  shido: { hand: [1.42, 1.36, 0.8], finger: true },
+}
+
+function gesture(c, name) {
+  const { hand, open, finger } = GESTURES[name]
+  const from = new THREE.Vector3(...SHOULDER)
+  const to = new THREE.Vector3(...hand)
+  const along = to.clone().sub(from).normalize()
+  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), along)
+  const g = new THREE.Group()
+  const add = (geometry, material, at) => {
+    const m = mesh(geometry, material, at.toArray())
+    m.quaternion.copy(turn)
+    g.add(m)
+  }
+  const length = from.distanceTo(to)
+  add(new THREE.CapsuleGeometry(0.2, length - 0.42, 14, 32), cloth(c.jacket), from.clone().addScaledVector(along, length / 2 - 0.1))
+  add(blob([0.17, open ? 0.24 : 0.19, finger ? 0.17 : 0.11]), plastic(c.skin), to)
+  if (finger) add(new THREE.CapsuleGeometry(0.055, 0.2, 10, 20), plastic(c.skin), to.clone().addScaledVector(along, 0.24))
+  return g
+}
+
+/** Figurine entière dans une pose fixe, pour les fiches : un geste de l'arbitre, ou `rei`, le salut. */
+export function renderPose(name, belt, pose) {
+  const { root, parts } = buildFigure(name, belt)
+  const shown = ['body', 'head', pose === 'rei' ? 'blink' : 'calm', 'left', ...(pose === 'rei' ? ['right'] : [])]
+  for (const [part, group] of Object.entries(parts)) group.visible = shown.includes(part)
+  if (pose === 'rei') {
+    const bust = new THREE.Group()
+    bust.position.y = 0.55
+    for (const part of [parts.head, parts.blink, parts.left, parts.right]) {
+      part.position.y -= 0.55
+      bust.add(part)
+    }
+    bust.rotation.x = 0.5
+    root.add(bust)
+    root.rotation.y = -0.75
+  } else root.add(gesture(CHARACTERS[name], pose))
+  const [out, ctx] = canvas(WIDTH, HEIGHT)
+  const far = newCamera(WIDTH, HEIGHT, 2.5, 1.66, 13)
+  draw(ctx, newScene(root, groundShadow()), far, WIDTH, HEIGHT)
+  return out.toDataURL('image/webp', 0.8)
+}
+
 function arm(c, side, pose) {
   const { hand, sleeve, turn, length, plate, tilt } = ARMS[pose]
   const g = new THREE.Group()

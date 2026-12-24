@@ -3,30 +3,30 @@ import * as THREE from 'three'
 import { badgeTier } from '../../src/lib/badgeTier.ts'
 import { ball, blob, box, buildTorii, cloth, helmet, lathe, mesh, metal, plastic, renderObject, starGeometry, step, tube } from './scene.js'
 
-const RED = '#D2301F'
-const WHITE = '#F6F4EF'
-const INK = '#1D1C22'
-const GOLD = '#F0AE2E'
-const PINK = '#F78FB0'
-const WOOD = '#A9662E'
+export const RED = '#D2301F'
+export const WHITE = '#F6F4EF'
+export const INK = '#1D1C22'
+export const GOLD = '#F0AE2E'
+export const PINK = '#F78FB0'
+export const WOOD = '#A9662E'
 const HALF = Math.PI / 2
 
-const group = (...children) => {
+export const group = (...children) => {
   const g = new THREE.Group()
   g.add(...children.flat(9))
   return g
 }
-const place = (object, position = [0, 0, 0], rotation = [0, 0, 0], scale = 1) => {
+export const place = (object, position = [0, 0, 0], rotation = [0, 0, 0], scale = 1) => {
   const g = group(object)
   g.position.set(...position)
   g.rotation.set(...rotation)
   g.scale.setScalar(scale)
   return g
 }
-const rod = (r, length, material, position, rotation) => mesh(new THREE.CylinderGeometry(r, r, length, 28), material, position, rotation)
-const ring = (r, thickness, material, position, rotation, scale) => mesh(new THREE.TorusGeometry(r, thickness, 16, 64), material, position, rotation, scale)
+export const rod = (r, length, material, position, rotation) => mesh(new THREE.CylinderGeometry(r, r, length, 28), material, position, rotation)
+export const ring = (r, thickness, material, position, rotation, scale) => mesh(new THREE.TorusGeometry(r, thickness, 16, 64), material, position, rotation, scale)
 /** Forme plate épaissie, aux bords ronds. */
-function slab(points, depth, material, position, rotation) {
+export function slab(points, depth, material, position, rotation) {
   const curve = new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)), true)
   const shape = new THREE.Shape(curve.getPoints(80).map(p => new THREE.Vector2(p.x, p.y)))
   return mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 6 }), material, position, rotation)
@@ -52,7 +52,7 @@ const flower = (color, scale = 1) => [
   mesh(blob([0.17 * scale, 0.17 * scale, 0.12 * scale]), plastic(GOLD), [0, 0, 0.12 * scale]),
 ]
 /** Silhouette épaissie à angles nets. */
-const cutout = (points, depth, material, position) => {
+export const cutout = (points, depth, material, position) => {
   const shape = new THREE.Shape(points.map(p => new THREE.Vector2(...p)))
   return mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelSize: 0.05, bevelThickness: 0.06, bevelSegments: 6 }), material, position)
 }
@@ -83,7 +83,7 @@ const cup = () => [
   mesh(starGeometry(0.2), metal('#FFF0BE'), [0, 0.3, 0.42], [-0.15, 0, 0]),
 ]
 
-const OBJECTS = {
+export const OBJECTS = {
   'partie-1': () => belt(WHITE),
   // Tatamis empilés
   'partie-25': () => place([-0.42, 0, 0.42].flatMap((y, i) => {

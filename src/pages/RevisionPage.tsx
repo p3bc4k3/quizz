@@ -1,49 +1,36 @@
 import { useState } from 'preact/hooks'
-import { Link } from '../lib/router'
 import { REVISION_CARDS } from '../data/revisionCards'
-import { readProgress } from '../lib/progress'
 import { MAIN_LOOK, themeOfCategory } from '../data/themes'
+import { readSeen } from '../lib/fiches'
+import { readProgress } from '../lib/progress'
+import { Link } from '../lib/router'
 import { Figure } from '../ui/Figure'
-import { Icon } from '../ui/Icon'
 import { Heading, TabScreen } from '../ui/Layout'
+import { Bar } from '../ui/Progress'
 import { ReviewTile } from '../ui/ReviewTile'
+import { Art } from '../ui/Slide'
 
 export function RevisionPage() {
-  const [openId, setOpenId] = useState<string | null>(null)
   const [review] = useState(() => readProgress().review.length)
+  const [seen] = useState(readSeen)
   return (
     <TabScreen>
-      <Heading title="Réviser" sub="Lis une fiche, puis teste-toi sur le thème." />
+      <Heading title="Réviser" sub="Fais glisser les cartes, puis teste-toi." />
       <ReviewTile count={review} />
-      <div className="stack">
+      <div className="theme-grid fiches">
         {REVISION_CARDS.map(card => {
-          const open = openId === card.id
           const theme = themeOfCategory(card.category)
+          const total = card.slides.length
+          const done = Math.min(seen[card.id] ?? 0, total)
           return (
-            <article key={card.id} className="sheet-card">
-              <button
-                type="button"
-                className="tile"
-                aria-expanded={open}
-                aria-controls={`panel-${card.id}`}
-                onClick={() => setOpenId(open ? null : card.id)}
-              >
-                <Figure look={theme?.look ?? MAIN_LOOK} size={62} />
-                <span>{card.title}</span>
-                <Icon name="down" size={20} />
-              </button>
-              {open && (
-                <div id={`panel-${card.id}`} role="region" aria-label={card.title} className="sheet-body">
-                  <p>{card.content}</p>
-                  {theme && (
-                    <Link className="btn btn-primary" to={`/partie?theme=${theme.id}`}>
-                      <Icon name="play" size={20} />
-                      Me tester sur ce thème
-                    </Link>
-                  )}
-                </div>
-              )}
-            </article>
+            <Link key={card.id} className="tile theme-card" style={{ backgroundColor: theme?.color }} to={`/fiche?id=${card.id}`}>
+              {card.cover ? <Art id={card.cover} /> : <Figure look={theme?.look ?? MAIN_LOOK} size={122} />}
+              <span>
+                {card.title}
+                <small>{done === total ? 'Fiche lue' : done > 0 ? `${done} cartes sur ${total}` : `${total} cartes`}</small>
+                {done > 0 && <Bar value={done / total} />}
+              </span>
+            </Link>
           )
         })}
       </div>
