@@ -44,11 +44,13 @@ export enum QuizMode {
   BY_LEVEL = 'BY_LEVEL',
 }
 
+export type AnswerIndex = 0 | 1 | 2 | 3
+
 export interface Question {
   id: string
   text: string
   options: [string, string, string, string]
-  correctIndex: 0 | 1 | 2 | 3
+  correctIndex: AnswerIndex
   explanation: string
   category: Category
   level: Level
@@ -70,7 +72,7 @@ export interface QuizConfig {
 
 export interface AnswerRecord {
   questionId: string
-  selectedIndex: 0 | 1 | 2 | 3
+  selectedIndex: AnswerIndex
   isCorrect: boolean
 }
 
@@ -79,6 +81,7 @@ export interface QuizSession {
   questions: Question[]
   answers: AnswerRecord[]
   startedAt: number
+  finishedAt: number
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {

@@ -2,8 +2,8 @@
 
 :root {
   /* AJBB-inspired warm amber palette */
-  --color-primary:      #D4831A;
-  --color-primary-dark: #B5700F;
+  --color-primary:      #A15A0A;
+  --color-primary-dark: #8A4C06;
   --color-primary-light:#FFF3E0;
   --color-accent:       #E8002D;
   --color-white:        #ffffff;
@@ -14,12 +14,12 @@
 
   /* Text */
   --color-text:         #111827;
-  --color-text-muted:   #6B7280;
+  --color-text-muted:   #5B6270;
 
   /* Feedback */
-  --color-success:      #15803D;
+  --color-success:      #166534;
   --color-success-bg:   #DCFCE7;
-  --color-error:        #DC2626;
+  --color-error:        #B91C1C;
   --color-error-bg:     #FEE2E2;
 
   /* Structure */
@@ -90,7 +90,7 @@ body {
 .btn-primary {
   background: var(--color-primary);
   color: var(--color-white);
-  box-shadow: 0 4px 16px rgba(212, 131, 26, 0.35);
+  box-shadow: 0 4px 16px rgba(161, 90, 10, 0.35);
 }
 .btn-primary:hover { background: var(--color-primary-dark); }
 

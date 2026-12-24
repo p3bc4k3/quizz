@@ -67,8 +67,8 @@ export function QuizCard({ question, onAnswer, onNext, questionNumber, total }: 
         ))}
       </div>
 
-      {/* Explanation */}
-      <div className={`explanation${answered ? ' visible' : ''}`}>
+      {/* Explanation : annoncée par les lecteurs d'écran */}
+      <div aria-live="polite" className={`explanation${answered ? ' visible' : ''}`}>
         <div style={{
           marginTop: 16,
           padding: '12px 14px',
@@ -80,6 +80,9 @@ export function QuizCard({ question, onAnswer, onNext, questionNumber, total }: 
             {selected === question.correctIndex ? '✅ Bonne réponse !' : '❌ Pas tout à fait…'}
           </div>
           <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.5, color: 'var(--color-text)' }}>
+            {selected !== null && selected !== question.correctIndex && (
+              <>La bonne réponse : <strong>{question.options[question.correctIndex]}</strong>.<br /></>
+            )}
             {question.explanation}
           </p>
         </div>

@@ -8,13 +8,13 @@ Mini-site mobile-first pour le **Comité Départemental de Judo de l'Hérault (C
 
 ## Fonctionnalités
 
-- 60 questions sur 6 thèmes (histoire, code moral, règles du dojo, grades, vocabulaire japonais, arbitrage)
+- 260 questions : 7 thèmes et un programme des grades (8 ceintures, accès par code du club)
 - 3 niveaux : Débutant · Intermédiaire · Confirmé
 - 3 modes : Quiz rapide · Par thème · Par niveau
 - Correction immédiate avec explication
 - Score en temps réel + résultat final avec message motivant
 - Partage du score via API native (Web Share) ou copie dans le presse-papiers
-- 6 fiches de révision consultables avant le quiz
+- 7 fiches de révision consultables avant le quiz
 - PWA installable (offline ready)
 - Mobile-first, accessible, sans backend ni connexion
 
@@ -24,7 +24,7 @@ Mini-site mobile-first pour le **Comité Départemental de Judo de l'Hérault (C
 
 ### Prérequis
 
-- Node.js ≥ 18
+- Node.js ≥ 22
 - npm ≥ 9
 
 ### Démarrer en développement
@@ -155,7 +155,7 @@ Le logo dans le header est actuellement un emoji 🥋. Pour le remplacer par le 
 
 ## Ajouter / modifier des questions
 
-Toutes les questions sont dans [`src/data/questions.ts`](src/data/questions.ts).
+Les questions sont rangées par thème dans [`src/data/questions/`](src/data/questions/). Après un ajout, lance `npm test` : le format de chaque question est contrôlé (identifiant unique, quatre réponses différentes, explication présente). Les réponses sont mélangées à chaque partie : n'écris pas « réponse A » dans une explication.
 
 Structure d'une question :
 
@@ -175,6 +175,7 @@ Structure d'une question :
 | Enum | Affichage |
 |---|---|
 | `Category.HISTOIRE` | Histoire du judo |
+| `Category.HISTOIRE_FRANCE` | Judo en France |
 | `Category.CODE_MORAL` | Code moral |
 | `Category.REGLES_DOJO` | Règles du dojo |
 | `Category.GRADES_CEINTURES` | Grades et ceintures |
@@ -193,8 +194,12 @@ src/
     QuizCard.tsx        Carte question + réponses
     ScoreResult.tsx     Résultat final + partage
   data/
-    questions.ts        60 questions + sélecteurs
-    revisionCards.ts    6 fiches de révision
+    questions/          260 questions, un fichier par thème
+    revisionCards.ts    7 fiches de révision
+  lib/
+    random.ts           Mélange équitable
+    session.ts          Tirage des questions et mélange des réponses
+    recentQuestions.ts  Dernières questions vues (sur l'appareil)
   pages/
     HomePage.tsx        Accueil + sélection du mode
     QuizPage.tsx        Déroulement du quiz

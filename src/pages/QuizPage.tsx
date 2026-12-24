@@ -3,7 +3,8 @@ import { useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { Header } from '../components/Header'
 import { ProgressBar } from '../components/ProgressBar'
 import { QuizCard } from '../components/QuizCard'
-import { buildSession } from '../data/questions'
+import { buildSession } from '../lib/session'
+import { getRecentQuestions, rememberQuestion } from '../lib/recentQuestions'
 import type { QuizConfig, AnswerRecord, Question } from '../types/quiz'
 
 // ── State machine ─────────────────────────────────────────
@@ -109,7 +110,7 @@ export function QuizPage() {
 
   // Stable shuffle — computed once on mount
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const questions = useMemo(() => buildSession(config), [])
+  const questions = useMemo(() => buildSession(config, getRecentQuestions()), [])
 
   const [state, dispatch] = useReducer(quizReducer, {
     phase: 'active',
@@ -134,6 +135,7 @@ export function QuizPage() {
             questions,
             answers: state.answers,
             startedAt: startedAtRef.current,
+            finishedAt: Date.now(),
           },
         },
         replace: true,
@@ -174,7 +176,10 @@ export function QuizPage() {
       <QuizCard
         key={currentQuestion.id}
         question={currentQuestion}
-        onAnswer={(idx) => dispatch({ type: 'ANSWER', index: idx, question: currentQuestion })}
+        onAnswer={(idx) => {
+          rememberQuestion(currentQuestion.id)
+          dispatch({ type: 'ANSWER', index: idx, question: currentQuestion })
+        }}
         onNext={() => dispatch({ type: 'NEXT', totalQuestions: questions.length })}
         questionNumber={state.currentIndex + 1}
         total={questions.length}
@@ -191,6 +196,7 @@ export function QuizPage() {
             fontSize: '0.82rem',
             fontWeight: 600,
             padding: '8px 16px',
+            minHeight: 44,
           }}
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-error)' }}
           onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-text-muted)' }}

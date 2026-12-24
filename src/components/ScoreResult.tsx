@@ -61,7 +61,7 @@ export function ScoreResult({ session, onReplay, onHome }: Props) {
   const pct = Math.round((score / total) * 100)
   const msg = getMessage(pct)
   const theme = getThemeLabel(session)
-  const duration = formatDuration(Date.now() - session.startedAt)
+  const duration = formatDuration(session.finishedAt - session.startedAt)
 
   async function handleShare() {
     const text = `🥋 Quiz Culture Judo — ${theme}\nJ'ai obtenu ${score}/${total} (${pct}%) en ${duration}\nTeste tes connaissances sur la culture judo !`
