@@ -28,13 +28,16 @@
   --cta: #4353CC;
   --hero: #232A4D;
   --hero-far: #3A4478;
-  --hero-cloud: #56609A;
   --hero-ground: #171B33;
   --good: #3DDC97;
   --good-bg: #143327;
   --bad: #FF8A7A;
   --bad-bg: #3A1D1B;
   --focus: #FFD23F;
+  /* Relief : reflet en haut, tranche en bas */
+  --shine: rgb(255 255 255 / .09);
+  --edge: #0C0C11;
+  --cta-edge: #2A3590;
   --gutter: 20px;
 }
 :root[data-theme='light'] {
@@ -48,13 +51,15 @@
   --accent: #8F3A12;
   --hero: #FBDCC4;
   --hero-far: #8C9AC4;
-  --hero-cloud: #FFFFFF;
   --hero-ground: #6F8A5B;
   --good: #0B6B43;
   --good-bg: #D9F5E6;
   --bad: #B3261E;
   --bad-bg: #FFE3DE;
   --focus: #4353CC;
+  --shine: #FFFFFF;
+  --edge: #D3CAB6;
+  --cta-edge: #2A3590;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -74,7 +79,7 @@ a { color: inherit; text-decoration: none; touch-action: manipulation; }
 h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .icon, .figure, .belt { display: block; flex-shrink: 0; }
-.figure { overflow: visible; }
+.figure { width: auto; object-fit: contain; }
 .muted { color: var(--muted); }
 .note { font-size: 14px; line-height: 20px; color: var(--muted); }
 
@@ -115,7 +120,7 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   font-size: 12px; font-weight: 700; line-height: 14px; color: var(--muted);
 }
-.tab.active { background: var(--cta); color: #FFFFFF; }
+.tab.active { background-color: var(--cta); color: #FFFFFF; }
 
 /* ── Boutons et cartes ──────────────────────── */
 .btn {
@@ -124,10 +129,16 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
   font-size: 17px; line-height: 21px; font-weight: 800; text-align: center;
   transition: transform .12s;
 }
-.btn:active, .tile:active, .choice:active { transform: scale(.97); }
-.btn-primary { background: var(--cta); color: #FFFFFF; }
+/* Touches en relief : elles s'enfoncent sous le doigt */
+.btn, .tile, .choice, .answer, .icon-btn { box-shadow: inset 0 1px 0 var(--shine), 0 4px 0 var(--edge); }
+.btn:active, .tile:active, .choice:active, .answer:enabled:active, .icon-btn:active {
+  transform: translateY(3px); box-shadow: inset 0 1px 0 var(--shine), 0 1px 0 var(--edge);
+}
+.card, .sheet-card { box-shadow: inset 0 1px 0 var(--shine), 0 4px 0 var(--edge); }
+.sheet-card .tile { box-shadow: none; }
+.btn-primary, .tab.active { background-image: linear-gradient(rgb(255 255 255 / .16), transparent 60%); }
+.btn-primary { --edge: var(--cta-edge); --shine: rgb(255 255 255 / .3); background-color: var(--cta); color: #FFFFFF; }
 .btn-secondary { background: var(--card-2); color: var(--ink); }
-.btn-quiet { min-height: 44px; font-size: 15px; color: var(--muted); }
 .btn-danger { background: var(--bad-bg); color: var(--bad); }
 
 .card { padding: 16px; border-radius: 22px; background: var(--card); }
@@ -151,21 +162,24 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 }
 .scene { position: absolute; inset: 0; }
 .scene > svg:first-child { width: 100%; height: 100%; }
-.scene .figure { position: absolute; right: 2px; bottom: 74px; }
-.scene-sun, .scene-gate { fill: #C8352B; }
-.scene-far { fill: var(--hero-far); }
-.scene-snow { fill: #F6F5F2; }
-.scene-cloud { fill: var(--hero-cloud); }
-.scene-ground { fill: var(--hero-ground); }
+.scene .figure { position: absolute; right: 2px; bottom: 74px; height: 236px; }
+.scene .scene-gate { position: absolute; left: -26px; bottom: 58px; width: auto; height: 168px; }
+.scene-far-light { stop-color: color-mix(in srgb, var(--hero-far) 75%, white); }
+.scene-far { stop-color: var(--hero-far); }
+.scene-far-dark { stop-color: color-mix(in srgb, var(--hero-far) 72%, black); }
+.scene-mist { fill: var(--hero); fill-opacity: .55; }
+.scene-ground-light { stop-color: color-mix(in srgb, var(--hero-ground) 80%, white); }
+.scene-ground { stop-color: var(--hero-ground); }
 .hero h2 { font-size: 27px; line-height: 30px; margin-bottom: 4px; letter-spacing: -.02em; }
 .hero > div:not(.scene) { position: relative; max-width: 120px; font-size: 15px; line-height: 20px; }
 .hero p { max-width: 100px; }
 .hero > .btn { position: relative; }
 
 .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-/* Vagues seigaiha, en filigrane sur les fonds colorés */
+/* Lumière venue du haut et vagues seigaiha, sur les fonds colorés */
 .theme-card, .setup-art {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' fill='none' stroke='white' stroke-opacity='.13' stroke-width='2'%3E%3Cg id='a'%3E%3Ccircle cx='24' cy='24' r='22'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --shine: rgb(255 255 255 / .35); --edge: rgb(0 0 0 / .45);
+  background-image: radial-gradient(90% 60% at 50% 22%, rgb(255 255 255 / .3), transparent), linear-gradient(transparent 45%, rgb(0 0 0 / .3)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' fill='none' stroke='white' stroke-opacity='.13' stroke-width='2'%3E%3Cg id='a'%3E%3Ccircle cx='24' cy='24' r='22'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='6'/%3E%3C/g%3E%3C/svg%3E");
 }
 .theme-card { position: relative; overflow: hidden; min-height: 196px; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; border-radius: 22px; color: #FFFFFF; }
 .theme-card > span { flex: none; width: 100%; }
@@ -173,7 +187,7 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .theme-card > .icon { position: absolute; top: 14px; right: 14px; }
 
 /* ── Réglage d'une partie ───────────────────── */
-.setup-art { flex: 1; min-height: 140px; display: grid; place-items: center; border-radius: 28px; }
+.setup-art { box-shadow: inset 0 1px 0 var(--shine), inset 0 -4px 0 rgb(0 0 0 / .22); flex: 1; min-height: 140px; display: grid; place-items: center; border-radius: 28px; }
 .setup-art .figure { height: min(240px, 27dvh); }
 .sheet {
   margin: 0 calc(var(--gutter) * -1) calc(max(16px, env(safe-area-inset-bottom)) * -1);
@@ -191,7 +205,7 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
   font-size: 13px; line-height: 17px; font-weight: 700;
 }
 .choice b { font-size: 22px; line-height: 28px; font-weight: 800; }
-.choice[aria-pressed='true'] { border-color: var(--accent); }
+.choice[aria-pressed='true'] { border-color: var(--accent); transform: translateY(2px); box-shadow: 0 2px 0 var(--edge); }
 .choice:disabled { opacity: .45; }
 
 /* ── Partie ─────────────────────────────────── */
@@ -234,7 +248,7 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .answer.bad { border-color: var(--bad); background: var(--bad-bg); animation: shake .3s ease-out; }
 .answer.good > .icon { color: var(--good); }
 .answer.bad > .icon { color: var(--bad); }
-.answer.other { border-color: var(--card); color: var(--muted); }
+.answer.other { border-color: var(--card); color: var(--muted); box-shadow: none; }
 .game-foot {
   position: sticky; bottom: 0; margin: 0 calc(var(--gutter) * -1);
   padding: 0 var(--gutter) max(16px, env(safe-area-inset-bottom)); background: var(--bg);
@@ -249,6 +263,8 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
   .question.long { font-size: 17px; line-height: 22px; }
   .question-theme { margin-bottom: 2px; }
   .feedback > .figure { display: none; }
+  .scene .figure { height: 212px; }
+  .scene .scene-gate { left: -14px; height: 100px; }
   .setup-art { min-height: 96px; }
   .sheet { gap: 14px; padding-top: 18px; }
   .choices legend { margin-bottom: 8px; }

@@ -145,7 +145,7 @@ public/
     favicon.svg    ← Favicon SVG (déjà fourni)
 ```
 
-Les figurines sont dessinées dans [`src/ui/Figure.tsx`](src/ui/Figure.tsx) et le décor de l'accueil dans [`src/ui/Scene.tsx`](src/ui/Scene.tsx).
+Les figurines sont modélisées en 3D dans [`scripts/figurines`](scripts/figurines/README.md) et le décor de l'accueil dans [`src/ui/Scene.tsx`](src/ui/Scene.tsx).
 Les couleurs sont réunies en haut de [`src/index.css`](src/index.css).
 
 ---

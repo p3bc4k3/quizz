@@ -14,7 +14,7 @@ export function ThemesPage() {
       <div className="theme-grid">
         {THEMES.map(theme => (
           <Link key={theme.id} className="tile theme-card" style={{ backgroundColor: theme.color }} to={`/partie?theme=${theme.id}`}>
-            <Figure look={theme.look} size={128} />
+            <Figure look={theme.look} size={138} />
             <span>
               {theme.label}
               <small>{getPool({ themeId: theme.id }).length} questions</small>
@@ -22,7 +22,7 @@ export function ThemesPage() {
           </Link>
         ))}
         <Link className="tile theme-card" style={{ backgroundColor: BELT_THEME_COLOR }} to="/grades">
-          <Figure look={BELT_LOOK} size={128} />
+          <Figure look={BELT_LOOK} size={138} />
           <Icon name={unlocked ? 'open' : 'lock'} size={20} />
           <span>
             Programme des grades

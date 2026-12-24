@@ -5,7 +5,7 @@ import { getRecentQuestions, rememberQuestion } from '../lib/recentQuestions'
 import { buildSession } from '../lib/session'
 import { CATEGORY_LABELS } from '../types/quiz'
 import type { AnswerIndex, AnswerRecord, Question, QuizConfig } from '../types/quiz'
-import { Figure } from '../ui/Figure'
+import { Figure, preloadMoods } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 
 interface GameState {
@@ -52,6 +52,11 @@ function Game({ config }: { config: QuizConfig }) {
     }
   }, [index, answered])
 
+  const look =
+    (getTheme(config.themeId) ?? (question && themeOfCategory(question.category)))?.look ??
+    (config.category ? BELT_LOOK : MAIN_LOOK)
+  useEffect(() => preloadMoods(look), [look])
+
   if (!question) return <Navigate to="/" replace />
 
   function choose(choice: AnswerIndex) {
@@ -69,9 +74,6 @@ function Game({ config }: { config: QuizConfig }) {
     navigate('/result', { state: { session }, replace: true })
   }
 
-  const look =
-    (getTheme(config.themeId) ?? themeOfCategory(question.category))?.look ??
-    (config.category ? BELT_LOOK : MAIN_LOOK)
   const longText = question.explanation.length > 170
   const good = answers.filter(a => a.isCorrect).length
 

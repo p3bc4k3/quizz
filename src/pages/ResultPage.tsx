@@ -7,12 +7,14 @@ import type { BeltColor } from '../ui/Belt'
 import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 
-const MESSAGES: { min: number; belt: BeltColor; title: string; body: string }[] = [
+export const MESSAGES: { min: number; belt: BeltColor; title: string; body: string }[] = [
   { min: 90, belt: 'black', title: 'Excellent, vrai esprit judoka !', body: 'Le tatami n’a plus de secrets pour toi !' },
   { min: 70, belt: 'orange', title: 'Très bon niveau !', body: 'Encore quelques révisions et tu seras imbattable.' },
   { min: 40, belt: 'yellow', title: 'Bon travail !', body: 'Tu progresses. Les fiches de révision t’aideront à aller plus loin.' },
   { min: 0, belt: 'white', title: 'Continue, tu progresses !', body: 'Chaque champion a commencé par la ceinture blanche.' },
 ]
+
+export const moodOf = (pct: number) => (pct >= 40 ? 'happy' : 'calm')
 
 function formatDuration(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / 1000))
@@ -54,7 +56,7 @@ export function ResultPage() {
   return (
     <main className="screen fade-in">
       <div className="result-head">
-        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={pct >= 40 ? 'happy' : 'calm'} size={190} />
+        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={moodOf(pct)} size={214} />
         <h1>{message.title}</h1>
         <p>{message.body}</p>
       </div>

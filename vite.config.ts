@@ -35,7 +35,7 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
       },
     }),
     staticRoutes(['themes', 'partie', 'grades', 'quiz', 'result', 'revision', 'plus']),

@@ -24,7 +24,7 @@ export function RevisionPage() {
                 aria-controls={`panel-${card.id}`}
                 onClick={() => setOpenId(open ? null : card.id)}
               >
-                <Figure look={theme?.look ?? MAIN_LOOK} size={56} />
+                <Figure look={theme?.look ?? MAIN_LOOK} size={62} />
                 <span>{card.title}</span>
                 <Icon name="down" size={20} />
               </button>

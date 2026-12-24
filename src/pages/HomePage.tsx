@@ -22,7 +22,7 @@ export function HomePage() {
 
       <section className="hero">
         <Scene>
-          <Figure look={MAIN_LOOK} size={212} />
+          <Figure look={MAIN_LOOK} />
         </Scene>
         <div>
           <h2>Quiz mélangé</h2>
