@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import { Link } from '../lib/router'
 import { REVISION_CARDS } from '../data/revisionCards'
 import { MAIN_LOOK, themeOfCategory } from '../data/themes'
-import { Figure } from '../ui/Figure'
+import { Portrait } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 import { Heading, TabScreen } from '../ui/Layout'
 
@@ -24,7 +24,7 @@ export function RevisionPage() {
                 aria-controls={`panel-${card.id}`}
                 onClick={() => setOpenId(open ? null : card.id)}
               >
-                <Figure look={theme?.look ?? MAIN_LOOK} size={62} />
+                <Portrait look={theme?.look ?? MAIN_LOOK} />
                 <span>{card.title}</span>
                 <Icon name="down" size={20} />
               </button>

@@ -48,7 +48,7 @@ export function SetupPage() {
         back={belt ? '/grades' : '/themes'}
       />
       <div className="setup-art" style={{ backgroundColor: belt ? BELT_THEME_COLOR : theme!.color }}>
-        <Figure look={belt ? { ...BELT_LOOK, belt: belt.right ?? belt.left } : theme!.look} />
+        <Figure look={belt ? { ...BELT_LOOK, belt: belt.right ?? belt.left } : theme!.look} live />
       </div>
       <section className="sheet">
         {parts.length > 0 && (

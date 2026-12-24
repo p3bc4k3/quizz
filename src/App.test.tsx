@@ -178,11 +178,22 @@ it('devine par description jusqu’à trouver, sans jamais donner la réponse, p
   await guess(target.id)
   await screen.findByRole('heading', { name: 'Victoire !' }, { timeout: 3000 })
   await click(/Jouer sans limite/)
-  expect(screen.getByText('Partie libre')).toBeTruthy()
+  expect(screen.getByText(/Partie libre/)).toBeTruthy()
   expect(document.querySelectorAll('.try')).toHaveLength(0)
   expect(screen.queryByText(target.description)).toBeNull()
   await click(/Revenir à la technique du jour/)
   expect(screen.getByRole('heading', { name: 'Victoire !' })).toBeTruthy()
+})
+
+it('laisse choisir le travail à deviner, et le retient', async () => {
+  open('/devine?mode=indices')
+  await follow(/Ne-waza/)
+  await user.type(screen.getByRole('textbox', { name: /Nom de la technique/ }), 'goshi')
+  expect(screen.getByText('Aucune technique ne correspond.')).toBeTruthy()
+  cleanup()
+  open('/devine?mode=description')
+  expect(screen.getByRole('link', { name: 'Ne-waza' }).getAttribute('aria-current')).toBe('page')
+  expect(screen.getByText(dailyTechnique('description', 'ne').description)).toBeTruthy()
 })
 
 it('revient en arrière avec le bouton du téléphone', async () => {

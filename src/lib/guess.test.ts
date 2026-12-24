@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TECHNIQUES, WORDS, wordsOf } from '../data/techniques'
-import { bodyPart, compare, dailyTechnique, hintsFor, loadDaily, saveDaily, searchTechniques, shareText, timeToNextDay } from './guess'
+import { bodyPart, compare, techniquesOf, dailyTechnique, hintsFor, loadDaily, saveDaily, searchTechniques, shareText, timeToNextDay } from './guess'
 
 const find = (id: string) => TECHNIQUES.find(t => t.id === id)!
 const matches = (a: string, b: string) => compare(find(a), find(b)).map(c => c.match)
@@ -41,6 +41,31 @@ describe('compare', () => {
   })
 })
 
+describe('travail debout ou au sol', () => {
+  it('contient toute la classification du sol, et rien d’autre au sol', () => {
+    const ground = techniquesOf('ne')
+    const count = (family: string) => ground.filter(t => t.family === family).length
+    expect([count('osaekomi'), count('shime'), count('kansetsu')]).toEqual([10, 12, 10])
+    expect(ground.filter(t => t.kata)).toHaveLength(15)
+    expect(ground.some(t => t.gokyo)).toBe(false)
+    expect(techniquesOf('tachi').some(t => t.kata)).toBe(false)
+    expect(techniquesOf('tachi').length + ground.length).toBe(TECHNIQUES.length)
+  })
+  it('compare les techniques au sol avec le katame-no-kata plutôt que le Gokyo', () => {
+    const [family, kata, , words] = compare(find('kesa-gatame'), find('hadaka-jime'), 'ne')
+    expect(family?.match).toBe('bad')
+    expect(kata).toMatchObject({ label: 'Kata', value: 'Non', match: 'bad' })
+    expect(words?.match).toBe('good')
+  })
+  it('ne propose et ne tire que le travail choisi', () => {
+    expect(searchTechniques('kata', [], 'ne').map(t => t.id)).not.toContain('kata-guruma')
+    for (let day = 0; day < 100; day++) expect(techniquesOf('ne')).toContain(dailyTechnique('indices', 'ne', day))
+  })
+  it('sait que kata ne veut pas dire épaule dans kata-juji-jime', () => {
+    expect([bodyPart(find('kata-juji-jime')), bodyPart(find('kata-gatame'))]).toEqual(['Aucun', 'Épaule'])
+  })
+})
+
 describe('recherche', () => {
   it('ignore tirets, espaces et variantes', () => {
     expect(searchTechniques('O soto g')[0]?.id).toBe('o-soto-gari')
@@ -59,19 +84,19 @@ describe('technique du jour', () => {
   beforeEach(() => localStorage.clear())
   it('est stable et passe par toutes les techniques avant de recommencer', () => {
     const start = TECHNIQUES.length * 380
-    const seen = TECHNIQUES.map((_, i) => dailyTechnique('indices', start + i).id)
+    const seen = TECHNIQUES.map((_, i) => dailyTechnique('indices', 'tout', start + i).id)
     expect(new Set(seen).size).toBe(TECHNIQUES.length)
-    expect(dailyTechnique('indices', start + 3).id).toBe(seen[3])
-    const other = TECHNIQUES.map((_, i) => dailyTechnique('description', start + i).id)
+    expect(dailyTechnique('indices', 'tout', start + 3).id).toBe(seen[3])
+    const other = TECHNIQUES.map((_, i) => dailyTechnique('description', 'tout', start + i).id)
     expect(other).not.toEqual(seen)
-    const nextCycle = TECHNIQUES.map((_, i) => dailyTechnique('indices', start + TECHNIQUES.length + i).id)
+    const nextCycle = TECHNIQUES.map((_, i) => dailyTechnique('indices', 'tout', start + TECHNIQUES.length + i).id)
     expect(nextCycle).not.toEqual(seen)
   })
   it('garde les essais du jour et repart de zéro le lendemain', () => {
-    saveDaily('indices', ['o-goshi'], 100)
-    expect(loadDaily('indices', 100)).toEqual(['o-goshi'])
-    expect(loadDaily('indices', 101)).toEqual([])
-    expect(loadDaily('description', 100)).toEqual([])
+    saveDaily('indices', 'ne', ['o-goshi'], 100)
+    expect(loadDaily('indices', 'ne', 100)).toEqual(['o-goshi'])
+    expect(loadDaily('indices', 'ne', 101)).toEqual([])
+    expect(loadDaily('indices', 'tachi', 100)).toEqual([])
   })
 })
 

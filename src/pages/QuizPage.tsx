@@ -5,7 +5,7 @@ import { getRecentQuestions, rememberQuestion } from '../lib/recentQuestions'
 import { buildSession } from '../lib/session'
 import { CATEGORY_LABELS } from '../types/quiz'
 import type { AnswerIndex, AnswerRecord, Question, QuizConfig } from '../types/quiz'
-import { Figure, preloadMoods } from '../ui/Figure'
+import { Figure, Portrait, preloadMoods } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 
 interface GameState {
@@ -110,8 +110,10 @@ function Game({ config }: { config: QuizConfig }) {
       <div className="stage" aria-live="polite">
         {answer ? (
           <div className={`feedback ${answer.isCorrect ? 'ok' : 'ko'} ${longText ? 'long' : ''}`}>
-            {!longText && <Figure look={look} mood={answer.isCorrect ? 'happy' : 'sad'} />}
+            {!longText && <Figure look={look} mood={answer.isCorrect ? 'happy' : 'sad'} live />}
             <div>
+              {/* Petits écrans : le visage remplace le personnage entier */}
+              {!longText && <Portrait look={look} mood={answer.isCorrect ? 'happy' : 'sad'} live />}
               <p className="feedback-title">
                 <Icon name={answer.isCorrect ? 'check' : 'x'} />
                 {answer.isCorrect ? 'Bonne réponse !' : 'Pas tout à fait'}
@@ -123,7 +125,7 @@ function Game({ config }: { config: QuizConfig }) {
             </div>
           </div>
         ) : (
-          <Figure look={look} />
+          <Figure look={look} live />
         )}
       </div>
 

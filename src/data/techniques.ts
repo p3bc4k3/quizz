@@ -1,8 +1,11 @@
 /**
- * Techniques du mode « Devine la technique ».
+ * Techniques du mode « Devine la technique » : une partie du travail debout, et les 32 techniques
+ * au sol de la classification du Kodokan.
  * - Familles : classification du Kodokan reprise par la FIJ
  *   https://www.britishjudo.org.uk/wp-content/uploads/2025/06/IJF-Kodokan-Classification-of-Judo.pdf
  * - Groupes du Gokyo (version de 1920) et traductions : https://www.judopourtous.com/Zip/DelpratSebastien/Gokyo.pdf
+ * - Katame-no-kata : https://comite75judo.ffjudo.com/uploads/sites/comite75judo/userfiles/fichier/Documents/Katameno-kata.pdf
+ * - Mots du travail au sol : https://judocanada.org/wp-content/uploads/2021/10/Lexicon-FR-November-2020.pdf
  * - Descriptions : rédigées pour ce quiz, à faire relire par un enseignant.
  */
 export type Family = 'te' | 'koshi' | 'ashi' | 'ma-sutemi' | 'yoko-sutemi' | 'osaekomi' | 'shime' | 'kansetsu'
@@ -30,6 +33,8 @@ export const WORDS: Record<string, string> = {
   tate: 'en long', tomoe: 'cercle', tsuri: 'soulever', tsurikomi: 'tirer et lever', uchi: 'intérieur', ude: 'bras',
   uki: 'flottant', ura: 'arrière', ushiro: 'par l’arrière', utsuri: 'déplacer', wakare: 'séparer', waza: 'technique',
   yama: 'montagne', yoko: 'côté',
+  do: 'tronc', gyaku: 'inversé', hara: 'ventre', kataha: 'un seul côté', katate: 'une main', kuzure: 'variante',
+  nami: 'usuel', ryote: 'deux mains', te: 'main', tsukkomi: 'pousser', waki: 'aisselle',
 }
 
 export interface Technique {
@@ -38,12 +43,15 @@ export interface Technique {
   family: Family
   /** Groupe du Gokyo, de 1 à 5. Absent si la technique n'en fait pas partie. */
   gokyo?: 1 | 2 | 3 | 4 | 5
+  /** Technique au sol présentée dans le katame-no-kata. */
+  kata?: boolean
   meaning: string
   description: string
 }
 
 const t = (id: string, family: Family, gokyo: Technique['gokyo'], meaning: string, description: string): Technique =>
   ({ id, family, gokyo, meaning, description })
+const kata = (technique: Technique): Technique => ({ ...technique, kata: true })
 
 export const TECHNIQUES: Technique[] = [
   t('de-ashi-barai', 'ashi', 1, 'Balayage du pied avancé', 'Ton partenaire avance et va poser son poids sur un pied : juste avant, tu chasses ce pied avec la plante du tien.'),
@@ -97,16 +105,46 @@ export const TECHNIQUES: Technique[] = [
   t('morote-gari', 'te', undefined, 'Fauchage à deux mains', 'Tu te baisses, tu attrapes ses deux jambes par derrière et tu pousses avec l’épaule pour le faire tomber en arrière.'),
 
   t('kesa-gatame', 'osaekomi', undefined, 'Contrôle en écharpe', 'Assis contre son flanc, un bras autour de son cou et l’autre qui garde son bras serré contre toi, tu le maintiens sur le dos.'),
-  t('kata-gatame', 'osaekomi', undefined, 'Contrôle par l’épaule', 'Tu enfermes ensemble son cou et l’un de ses bras entre ton bras et ta tête, et tu le maintiens sur le dos.'),
-  t('yoko-shiho-gatame', 'osaekomi', undefined, 'Contrôle latéral par quatre points', 'À plat ventre en travers de son buste, un bras près de sa tête et l’autre entre ses jambes, tu le maintiens sur le dos.'),
-  t('kami-shiho-gatame', 'osaekomi', undefined, 'Contrôle par le haut en quatre points', 'Placé derrière sa tête, ton buste sur le sien, tes mains tiennent sa ceinture de chaque côté et tu le maintiens sur le dos.'),
+  kata(t('kuzure-kesa-gatame', 'osaekomi', undefined, 'Variante du contrôle en écharpe', 'Assis contre son flanc, tu gardes un de ses bras serré contre toi, mais ton autre bras passe sous son aisselle au lieu d’entourer son cou.')),
+  t('ushiro-kesa-gatame', 'osaekomi', undefined, 'Contrôle en écharpe vers l’arrière', 'Assis contre son épaule, tu regardes vers ses jambes : tu gardes un de ses bras serré contre toi et ton buste pèse sur le sien.'),
+  kata(t('kata-gatame', 'osaekomi', undefined, 'Contrôle par l’épaule', 'Tu enfermes ensemble son cou et l’un de ses bras entre ton bras et ta tête, et tu le maintiens sur le dos.')),
+  kata(t('kami-shiho-gatame', 'osaekomi', undefined, 'Contrôle par le haut en quatre points', 'Placé derrière sa tête, ton buste sur le sien, tes mains tiennent sa ceinture de chaque côté et tu le maintiens sur le dos.')),
+  kata(t('kuzure-kami-shiho-gatame', 'osaekomi', undefined, 'Variante du contrôle par le haut en quatre points', 'Placé derrière sa tête, un peu de biais, tu passes un bras sous l’un des siens pour attraper son col et ton buste le maintient sur le dos.')),
+  kata(t('yoko-shiho-gatame', 'osaekomi', undefined, 'Contrôle latéral par quatre points', 'À plat ventre en travers de son buste, un bras près de sa tête et l’autre entre ses jambes, tu le maintiens sur le dos.')),
   t('tate-shiho-gatame', 'osaekomi', undefined, 'Contrôle à califourchon par quatre points', 'À cheval sur lui, tes jambes serrent les siennes et ton buste colle au sien pour le maintenir sur le dos.'),
-  t('hadaka-jime', 'shime', undefined, 'Étranglement à mains nues', 'Placé dans son dos, tu passes ton avant-bras devant son cou et tu serres avec tes seuls bras, sans utiliser le judogi.'),
-  t('okuri-eri-jime', 'shime', undefined, 'Étranglement par le col glissé', 'Placé dans son dos, une main tire un revers autour de son cou, l’autre passe sous son bras et tire le revers opposé vers le bas.'),
+  t('uki-gatame', 'osaekomi', undefined, 'Contrôle flottant', 'Il se défend contre ta clé de bras : tu gardes son bras contre toi, tu ramènes une jambe par-dessus son buste et tu le maintiens sur le dos, le buste redressé.'),
+  t('ura-gatame', 'osaekomi', undefined, 'Contrôle par l’arrière', 'Tu es toi aussi sur le dos, appuyé sur lui : un bras tient sa tête, l’autre une de ses jambes, et ses épaules restent au tapis.'),
+
+  t('nami-juji-jime', 'shime', undefined, 'Étranglement en croix, mains habituelles', 'Face à lui, tes avant-bras se croisent devant son cou et tes deux mains tiennent son col, paumes vers le bas.'),
+  kata(t('gyaku-juji-jime', 'shime', undefined, 'Étranglement en croix, mains inversées', 'Face à lui, tes avant-bras se croisent devant son cou et tes deux mains tiennent son col, paumes vers le haut.')),
+  kata(t('kata-juji-jime', 'shime', undefined, 'Étranglement en demi-croix', 'Face à lui, tes avant-bras se croisent devant son cou : une main tient son col paume vers le haut, l’autre paume vers le bas.')),
+  kata(t('hadaka-jime', 'shime', undefined, 'Étranglement à mains nues', 'Placé dans son dos, tu passes ton avant-bras devant son cou et tu serres avec tes seuls bras, sans utiliser le judogi.')),
+  kata(t('okuri-eri-jime', 'shime', undefined, 'Étranglement par le col glissé', 'Placé dans son dos, une main tire un revers autour de son cou, l’autre passe sous son bras et tire le revers opposé vers le bas.')),
+  kata(t('kataha-jime', 'shime', undefined, 'Étranglement en contrôlant un côté', 'Placé dans son dos, une main tient son revers et ton autre bras soulève le sien, puis se glisse derrière sa nuque.')),
+  t('katate-jime', 'shime', undefined, 'Étranglement à une main', 'Une seule de tes mains tient son col et serre, l’autre sert seulement à le contrôler.'),
+  t('ryote-jime', 'shime', undefined, 'Étranglement à deux mains', 'Face à lui, tes deux mains tiennent chacune un côté de son col et tournent vers son cou, sans croiser les bras.'),
+  t('sode-guruma-jime', 'shime', undefined, 'Étranglement en roue par la manche', 'Un bras derrière sa nuque, tu attrapes ta propre manche et ton autre avant-bras passe devant son cou.'),
+  t('tsukkomi-jime', 'shime', undefined, 'Étranglement en poussant', 'Face à lui, une main tend un de ses revers et l’autre pousse le revers opposé en travers de son cou.'),
   t('sankaku-jime', 'shime', undefined, 'Étranglement en triangle', 'Tes jambes se referment autour de sa tête et d’un seul de ses bras, un pied coincé derrière ton autre genou.'),
-  t('juji-gatame', 'kansetsu', undefined, 'Contrôle en croix', 'Allongé perpendiculairement à lui, tu gardes son bras tendu entre tes cuisses et tu lèves le bassin sous son coude.'),
-  t('ude-garami', 'kansetsu', undefined, 'Enroulement du bras', 'Son coude est plié : une main tient son poignet, l’autre passe dessous et attrape ton propre poignet pour faire levier.'),
+  t('do-jime', 'shime', undefined, 'Serrement du tronc', 'Tes jambes se referment autour de son buste et serrent. Cette technique existe dans la classification, mais elle est interdite : on la connaît, on ne la fait pas.'),
+
+  kata(t('ude-garami', 'kansetsu', undefined, 'Enroulement du bras', 'Son coude est plié : une main tient son poignet, l’autre passe dessous et attrape ton propre poignet pour faire levier.')),
+  kata(t('juji-gatame', 'kansetsu', undefined, 'Contrôle en croix', 'Allongé perpendiculairement à lui, tu gardes son bras tendu entre tes cuisses et tu lèves le bassin sous son coude.')),
+  kata(t('ude-gatame', 'kansetsu', undefined, 'Contrôle du bras tendu', 'Son bras est tendu contre ton épaule et tes deux mains appuient ensemble sur son coude.')),
+  kata(t('hiza-gatame', 'kansetsu', undefined, 'Contrôle du bras par le genou', 'Tu gardes son bras tendu serré contre toi et c’est ta jambe pliée, posée sur son coude, qui fait levier.')),
+  t('waki-gatame', 'kansetsu', undefined, 'Contrôle du bras par l’aisselle', 'Tu tiens son poignet et son bras tendu passe sous ton bras : c’est ton flanc qui appuie sur son coude.'),
+  t('hara-gatame', 'kansetsu', undefined, 'Contrôle du bras par le ventre', 'Tu tiens son poignet et tu plaques son bras tendu contre toi : c’est ton abdomen qui appuie sur son coude.'),
+  t('ashi-gatame', 'kansetsu', undefined, 'Contrôle du bras par la jambe', 'Allongé sur le côté près de lui, tu passes toute ta jambe par-dessus son bras tendu pour faire levier sur son coude.'),
+  t('te-gatame', 'kansetsu', undefined, 'Contrôle du bras par les mains', 'Tu contrôles son poignet et tu fais levier sur son coude avec tes seules mains, sans l’aide des jambes ni du buste.'),
+  t('sankaku-gatame', 'kansetsu', undefined, 'Contrôle du bras en triangle', 'Tes jambes se referment autour de sa tête et de l’un de ses bras, puis tu tends ce bras pour faire levier sur son coude.'),
+  kata(t('ashi-garami', 'kansetsu', undefined, 'Enroulement de la jambe', 'Ta jambe s’enroule autour de la sienne et agit sur son genou. Cette technique du kata est interdite en combat : on la connaît, on ne la fait pas.')),
 ]
 
 export const techniqueName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1)
 export const wordsOf = (id: string) => id.split('-')
+
+export const isGround = ({ family }: Technique) => FAMILIES[family].group === 'sol'
+
+/** Sens d'un mot du nom. Kata veut dire épaule, sauf dans kata-juji-jime où il veut dire « un seul ». */
+export const wordMeaning = ({ id }: Technique, word: string) =>
+  id === 'kata-juji-jime' && word === 'kata' ? 'un seul, demi' : WORDS[word]!

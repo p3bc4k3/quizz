@@ -26,6 +26,8 @@ function staticRoutes(routes: string[]): Plugin {
 }
 
 export default defineConfig({
+  // Les calques des personnages restent des fichiers : intégrés au code, ils en doubleraient le poids.
+  build: { assetsInlineLimit: file => (file.endsWith('.webp') ? false : undefined) },
   plugins: [
     preact(),
     VitePWA({

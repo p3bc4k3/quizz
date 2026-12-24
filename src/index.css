@@ -84,8 +84,7 @@ button:disabled { cursor: default; }
 a { color: inherit; text-decoration: none; touch-action: manipulation; }
 h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.icon, .figure, .belt { display: block; flex-shrink: 0; }
-.figure { width: auto; object-fit: contain; }
+.icon, .belt { display: block; flex-shrink: 0; }
 .muted { color: var(--muted); }
 .note { font-size: 14px; line-height: 20px; color: var(--muted); }
 
@@ -168,7 +167,7 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 }
 .scene { position: absolute; inset: 0; }
 .scene > svg:first-child { width: 100%; height: 100%; }
-.scene .figure { position: absolute; right: 2px; bottom: 74px; height: 236px; }
+.scene .figure { position: absolute; right: 6px; bottom: 70px; height: 272px; }
 .scene .scene-gate { position: absolute; left: -26px; bottom: 58px; width: auto; height: 168px; }
 .scene-far-light { stop-color: color-mix(in srgb, var(--hero-far) 75%, white); }
 .scene-far { stop-color: var(--hero-far); }
@@ -193,8 +192,8 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .theme-card > .icon { position: absolute; top: 14px; right: 14px; }
 
 /* ── Réglage d'une partie ───────────────────── */
-.setup-art { box-shadow: inset 0 1px 0 var(--shine), inset 0 -4px 0 rgb(0 0 0 / .22); flex: 1; min-height: 140px; display: grid; place-items: center; border-radius: 40px; }
-.setup-art .figure { height: min(240px, 27dvh); }
+.setup-art { box-shadow: inset 0 1px 0 var(--shine), inset 0 -4px 0 rgb(0 0 0 / .22); position: relative; flex: 1; min-height: 140px; border-radius: 40px; }
+.setup-art .figure { position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: min(290px, 94%); }
 .sheet {
   margin: 0 calc(var(--gutter) * -1) calc(max(16px, env(safe-area-inset-bottom)) * -1);
   padding: 22px var(--gutter) max(20px, env(safe-area-inset-bottom));
@@ -214,6 +213,18 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .choice[aria-pressed='true'] { border-color: var(--accent); transform: translateY(2px); box-shadow: 0 2px 0 var(--edge); }
 .choice:disabled { opacity: .45; }
 
+/* ── Entrées en scène ───────────────────────── */
+.scene circle { animation: sunrise 1.4s cubic-bezier(.2, .8, .3, 1); }
+.game .answer { animation: rise .32s ease-out backwards; }
+.game .answer:nth-child(2) { animation-delay: .06s; }
+.game .answer:nth-child(3) { animation-delay: .12s; }
+.game .answer:nth-child(4) { animation-delay: .18s; }
+.progress span { transition: background-color .3s; }
+.progress .ok, .progress .ko { animation: pop .35s ease-out; }
+.theme-grid > *, .stats > div { animation: rise .35s ease-out backwards; }
+.theme-grid > :nth-child(2n), .stats > :nth-child(2) { animation-delay: .07s; }
+.stats > :nth-child(3) { animation-delay: .14s; }
+
 /* ── Partie ─────────────────────────────────── */
 .game { gap: 16px; padding-bottom: 0; }
 .game-top { display: flex; align-items: center; gap: 12px; }
@@ -229,10 +240,11 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .question:focus { outline: none; }
 .stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; }
 /* Hors du flux : la figurine rétrécit au lieu de pousser les réponses. */
-.stage > .figure { position: absolute; inset: 0; margin: auto; width: 100%; height: min(240px, 100%); }
+.stage > .figure { position: absolute; left: 50%; bottom: 0; translate: -50%; height: min(280px, 100%); }
 .feedback { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 30px; font-size: 16px; line-height: 23px; }
 .feedback > div { flex: 1; min-width: 0; }
-.feedback > .figure { height: 104px; margin-left: -6px; }
+.feedback > .figure { height: 124px; margin: -6px 0 -6px -10px; }
+.feedback .portrait { display: none; }
 .feedback-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 18px; line-height: 24px; font-weight: 800; }
 .feedback.ok { background: var(--good-bg); animation: pop .3s ease-out; }
 .feedback.ko { background: var(--bad-bg); }
@@ -250,8 +262,8 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 }
 .answer .label { flex: 1; min-width: 0; padding-right: 28px; }
 .answer > .icon { position: absolute; right: 16px; }
-.answer.good { border-color: var(--good); background: var(--good-bg); }
-.answer.bad { border-color: var(--bad); background: var(--bad-bg); animation: shake .3s ease-out; }
+.game .answer.good { border-color: var(--good); background: var(--good-bg); animation: pop .35s ease-out; }
+.game .answer.bad { border-color: var(--bad); background: var(--bad-bg); animation: shake .3s ease-out; }
 .answer.good > .icon { color: var(--good); }
 .answer.bad > .icon { color: var(--bad); }
 .answer.other { border-color: var(--card); color: var(--muted); box-shadow: none; }
@@ -269,7 +281,9 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
   .question.long { font-size: 17px; line-height: 22px; }
   .question-theme { margin-bottom: 2px; }
   .feedback > .figure { display: none; }
-  .scene .figure { height: 212px; }
+  .feedback .portrait { display: block; float: right; width: 48px; height: 48px; margin-left: 8px; background: none; }
+  .feedback .portrait .figure { height: 158px; margin: -5px 0 0 -27px; }
+  .scene .figure { height: 224px; }
   .scene .scene-gate { left: -14px; height: 100px; }
   .setup-art { min-height: 96px; }
   .sheet { gap: 14px; padding-top: 18px; }
@@ -297,10 +311,14 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 
 /* ── Devine la technique ────────────────────── */
 .guess-card { min-height: 176px; }
-.guess-card .figure { height: 112px; }
+.guess-card .figure { height: 124px; }
 .switch { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--card); }
 .switch-item { flex: 1; min-height: 44px; display: grid; place-items: center; border-radius: 999px; font-size: 15px; font-weight: 800; color: var(--muted); }
 .switch-item[aria-current] { background: var(--cta); color: #FFFFFF; }
+.switches { display: flex; flex-direction: column; gap: 8px; }
+.switch-small { padding: 4px; }
+.switch-small .switch-item { min-height: 40px; font-size: 14px; }
+.switch-small .switch-item[aria-current] { background: var(--card-2); color: var(--ink); }
 .search { position: relative; z-index: 5; }
 .search .field { background: var(--card); }
 .search .field:focus { outline: none; border-color: var(--accent); }
@@ -361,6 +379,49 @@ h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
 .btn-quiet { box-shadow: none; color: var(--muted); font-size: 15px; }
 .pop { animation: pop .3s ease-out; }
 
+/* ── Personnages ────────────────────────────── */
+/* Calques superposés, de même taille. Pivots donnés par scripts/figurines/render.mjs. */
+.figure { position: relative; display: block; flex-shrink: 0; aspect-ratio: 360 / 560; }
+.figure img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.figure::before {
+  content: ''; position: absolute; left: 14%; right: 12%; bottom: 0; height: 9%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .42), rgb(0 0 0 / .2) 50%, transparent);
+}
+.figure .body { transform-origin: 50% 96%; }
+.figure .head, .figure .blink { transform-origin: 50.2% 27.1%; }
+.figure .front, .figure .raised { transform-origin: 64.5% 34.4%; }
+.figure .back { transform-origin: 35.8% 34.6%; }
+.figure .blink { opacity: 0; }
+.portrait, .tile > .portrait { flex: none; width: 62px; height: 62px; overflow: hidden; border-radius: 50%; background: var(--card-2); }
+.portrait .figure { height: 196px; margin: -5px 0 0 -32px; }
+
+/* Au repos : il salue en arrivant, puis respire et cligne des yeux. */
+.live.calm { transform-origin: 50% 96%; animation: greet .9s .15s ease-in-out; }
+.live.calm .body { animation: breathe 3.6s ease-in-out infinite alternate; }
+.live.calm .head { animation: look 3.6s ease-in-out infinite alternate; }
+.live.calm .blink { animation: look 3.6s ease-in-out infinite alternate, blink 4.7s 1.4s infinite; }
+.live.calm .front { animation: sway 3.6s ease-in-out infinite alternate; }
+.live.calm .back { animation: sway 3.6s ease-in-out infinite alternate-reverse; }
+/* Bonne réponse : il saute, le poing levé. */
+.live.happy img { animation: jump .8s ease-out; }
+.live.happy .raised { animation: jump .8s ease-out, cheer .5s ease-out, pump .55s .8s ease-in-out 5 alternate; }
+.live.happy .head { animation: jump .8s ease-out, nod .55s .8s ease-in-out 5 alternate; }
+.live.happy::before { animation: shadow .8s ease-out; }
+/* Mauvaise réponse : il baisse la tête, sans dramatiser. */
+.live.sad .head { transform: translateY(1.2%) rotate(5deg); animation: droop .9s ease-out; }
+.live.sad .body { transform: scaleY(.99); animation: slump .9s ease-out; }
+.live.sad .front, .live.sad .back { transform: translateY(.6%); }
+
+/* ── Pétales de cerisier ────────────────────── */
+.petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.petals.burst { position: fixed; z-index: 20; }
+.petals i {
+  position: absolute; left: var(--x); top: -20px; width: var(--size); height: var(--size); opacity: 0;
+  border-radius: 90% 10% 90% 10%; background: linear-gradient(135deg, #FFD3E0, #F78FB0);
+  animation: petal 11s calc(var(--delay) * -11s) linear infinite;
+}
+.petals.burst i { animation: petal 3.4s calc(var(--delay) * 1.3s) ease-in 1 both; }
+
 /* ── Divers ─────────────────────────────────── */
 .sheet-card { border-radius: 32px; background: var(--card); overflow: hidden; }
 .sheet-card .tile { width: 100%; }
@@ -385,6 +446,24 @@ dialog p { margin: 8px 0 18px; font-size: 15px; line-height: 22px; color: var(--
 
 @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pop { from { transform: scale(.94); } 60% { transform: scale(1.03); } to { transform: none; } }
+@keyframes greet { 40%, 60% { transform: scaleY(.94) translateY(1%); } }
+@keyframes breathe { to { transform: scaleY(1.008); } }
+@keyframes look { from { transform: rotate(-1.4deg); } to { transform: translateY(-.6%) rotate(1.6deg); } }
+@keyframes sway { from { transform: rotate(1.2deg); } to { transform: translateY(-.5%) rotate(-2deg); } }
+@keyframes blink { 0%, 3.5% { opacity: 1; } 3.6%, 100% { opacity: 0; } }
+@keyframes jump { 0% { translate: 0; } 14% { translate: 0 2%; } 42% { translate: 0 -9%; } 68% { translate: 0; } 82% { translate: 0 -2.5%; } }
+@keyframes shadow { 42% { transform: scale(.7); opacity: .6; } 68% { transform: none; } }
+@keyframes cheer { from { transform: rotate(95deg); } 70% { transform: rotate(-8deg); } to { transform: none; } }
+@keyframes pump { to { transform: rotate(9deg); } }
+@keyframes nod { to { transform: rotate(-4deg); } }
+@keyframes droop { from { transform: none; } 45% { transform: translateY(1.2%) rotate(-3deg); } }
+@keyframes slump { from { transform: none; } }
+@keyframes petal {
+  0% { opacity: 0; transform: none; } 8%, 85% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--drift), 105vh) rotate(420deg); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes sunrise { from { transform: translateY(70px); } }
 @keyframes flip { from { opacity: 0; transform: rotateX(90deg); } to { opacity: 1; transform: none; } }
 @keyframes shake { from { transform: translateX(-7px); } 35% { transform: translateX(6px); } 70% { transform: translateX(-3px); } to { transform: none; } }
 .fade-in { animation: fade-in .25s ease; }

@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest'
 import { BELT_LOOK, BELTS, MAIN_LOOK, THEMES } from '../data/themes'
 import { MESSAGES, moodOf } from '../pages/ResultPage'
-import { figureUrl } from './Figure'
+import { figureLayers } from './Figure'
 
-it('a une image pour chaque figurine affichée', () => {
+it('a une image pour chaque calque de personnage affiché', () => {
   const missing: string[] = []
-  const check = (...args: Parameters<typeof figureUrl>) => {
-    if (!figureUrl(...args)) missing.push(JSON.stringify(args))
+  const check = (...args: Parameters<typeof figureLayers>) => {
+    if (figureLayers(...args).some(l => !l.src)) missing.push(JSON.stringify(args))
   }
   for (const look of [MAIN_LOOK, BELT_LOOK, ...THEMES.map(t => t.look)]) {
     for (const mood of ['calm', 'happy', 'sad'] as const) check(look, mood)

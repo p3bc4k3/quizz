@@ -56,6 +56,8 @@ export function useSearchParams(): URLSearchParams {
 interface LinkProps {
   to: string
   state?: unknown
+  /** Remplace l'étape en cours : le retour ne repasse pas par elle. */
+  replace?: boolean
   className?: string
   style?: CSSProperties
   'aria-label'?: string
@@ -63,7 +65,7 @@ interface LinkProps {
   children: ComponentChildren
 }
 
-export function Link({ to, state, ...rest }: LinkProps) {
+export function Link({ to, state, replace, ...rest }: LinkProps) {
   const { navigate } = useNavigation()
   return (
     <a
@@ -73,7 +75,7 @@ export function Link({ to, state, ...rest }: LinkProps) {
         // Laisse le navigateur gérer « ouvrir dans un nouvel onglet ».
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
-        navigate(to, { state })
+        navigate(to, { state, replace })
       }}
     />
   )

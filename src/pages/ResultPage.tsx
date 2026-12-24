@@ -6,6 +6,7 @@ import { describeConfig } from '../lib/session'
 import type { QuizSession } from '../types/quiz'
 import type { BeltColor } from '../ui/Belt'
 import { Figure } from '../ui/Figure'
+import { Petals } from '../ui/Petals'
 import { Icon } from '../ui/Icon'
 
 export const MESSAGES: { min: number; belt: BeltColor; title: string; body: string }[] = [
@@ -42,8 +43,9 @@ export function ResultPage() {
 
   return (
     <main className="screen fade-in">
+      {moodOf(pct) === 'happy' && <Petals count={22} burst />}
       <div className="result-head">
-        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={moodOf(pct)} size={214} />
+        <Figure look={{ ...MAIN_LOOK, belt: message.belt }} mood={moodOf(pct)} size={236} live />
         <h1>{message.title}</h1>
         <p>{message.body}</p>
       </div>

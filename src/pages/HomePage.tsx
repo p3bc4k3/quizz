@@ -5,6 +5,7 @@ import type { QuizConfig } from '../types/quiz'
 import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
 import { Heading, TabScreen } from '../ui/Layout'
+import { Petals } from '../ui/Petals'
 import { Scene } from '../ui/Scene'
 
 const FORMATS = [
@@ -22,7 +23,8 @@ export function HomePage() {
 
       <section className="hero">
         <Scene>
-          <Figure look={MAIN_LOOK} />
+          <Petals count={7} />
+          <Figure look={MAIN_LOOK} live />
         </Scene>
         <div>
           <h2>Quiz mélangé</h2>
