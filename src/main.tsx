@@ -3,8 +3,10 @@ import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.tsx'
 import { initAppearance } from './lib/appearance'
+import { initMotion } from './lib/motion'
 
 initAppearance()
+initMotion()
 
 registerSW({
   onNeedRefresh() {

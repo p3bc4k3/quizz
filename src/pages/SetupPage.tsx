@@ -1,5 +1,4 @@
 import { useState } from 'preact/hooks'
-import type { ComponentChildren } from 'preact'
 import { Link, Redirect, useSearchParams } from '../lib/router'
 import { BELTS, BELT_LOOK, BELT_THEME_COLOR, getTheme } from '../data/themes'
 import { isClubUnlocked } from '../lib/clubAccess'
@@ -8,19 +7,10 @@ import { CATEGORY_LABELS, Level, LEVEL_LABELS } from '../types/quiz'
 import type { Category } from '../types/quiz'
 import { Figure } from '../ui/Figure'
 import { Icon } from '../ui/Icon'
-import { Heading } from '../ui/Layout'
+import { Choices, Heading } from '../ui/Layout'
 
 const FORMAT_LABELS: Record<number, string> = { 5: 'Rapide', 10: 'Classique', 20: 'Expert' }
 const SHORT_LEVELS: Record<Level, string> = { ...LEVEL_LABELS, [Level.INTERMEDIAIRE]: 'Interm.' }
-
-function Choices({ legend, children }: { legend: string; children: ComponentChildren }) {
-  return (
-    <fieldset className="choices">
-      <legend>{legend}</legend>
-      <div>{children}</div>
-    </fieldset>
-  )
-}
 
 /** Réglage d'une partie : /partie?theme=histoire ou /partie?ceinture=GRADE_VERTE */
 export function SetupPage() {
@@ -52,7 +42,7 @@ export function SetupPage() {
       </div>
       <section className="sheet">
         {parts.length > 0 && (
-          <Choices legend="Quelle partie ?">
+          <Choices legend="Quelle partie ?" index={part ? parts.indexOf(part) + 1 : 0}>
             <button type="button" className="choice" aria-pressed={!part} onClick={() => setPart(undefined)}>
               Tout
             </button>
@@ -64,7 +54,7 @@ export function SetupPage() {
           </Choices>
         )}
         {!belt && (
-          <Choices legend="Quel niveau ?">
+          <Choices legend="Quel niveau ?" index={level ? Object.values(Level).indexOf(level) + 1 : 0}>
             <button type="button" className="choice" aria-pressed={!level} onClick={() => setLevel(undefined)}>
               Tous
             </button>
@@ -83,7 +73,7 @@ export function SetupPage() {
             ))}
           </Choices>
         )}
-        <Choices legend="Combien de questions ?">
+        <Choices legend="Combien de questions ?" index={formats.indexOf(count)}>
           {formats.map(n => (
             <button key={n} type="button" className="choice" aria-pressed={count === n} onClick={() => setWanted(n)}>
               <b>{n}</b>

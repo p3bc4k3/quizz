@@ -26,7 +26,7 @@ async function answer(correct: boolean) {
 async function playAll(total: number, wrong = 0) {
   for (let i = 1; i <= total; i++) {
     await answer(i > wrong)
-    await click(i === total ? /Voir mon résultat/ : /Continuer/)
+    await click(i === total ? /Voir mon résultat/ : /^Continuer$/)
   }
 }
 
@@ -51,11 +51,11 @@ it('lance une partie en une touche, corrige, puis rejoue', async () => {
   expect(feedback).toContain(first.explanation)
   expect(feedback).toContain(first.options[first.correctIndex])
   expect(document.activeElement?.textContent).toBe('Continuer')
-  await click(/Continuer/)
+  await click(/^Continuer$/)
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
   await answer(true)
   expect(screen.getByText('Bonne réponse !')).toBeTruthy()
-  await click(/Continuer/)
+  await click(/^Continuer$/)
   await playAll(8)
   expect(await screen.findByText('90%')).toBeTruthy()
   expect(screen.getByText('9/10')).toBeTruthy()

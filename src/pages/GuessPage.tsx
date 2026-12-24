@@ -193,13 +193,15 @@ function Hints({ hints, tries }: { hints: Hint[]; tries: number }) {
   return (
     <section className="card hints" aria-label="Indices">
       <div className="hint-tabs">
-        {hints.map(({ after }, i) => (
-          <button key={after} type="button" className="hint-tab" aria-pressed={shown === i} disabled={tries < after} onClick={() => setShown(i)}>
-            <Icon name={tries < after ? 'lock' : 'open'} size={16} />
-            Indice {i + 1}
-            {tries < after && <span className="sr-only">, dans {after - tries} essais</span>}
-          </button>
-        ))}
+        <div className="pill-nav" style={pill(hints.length, shown)}>
+          {hints.map(({ after }, i) => (
+            <button key={after} type="button" className="hint-tab" aria-pressed={shown === i} disabled={tries < after} onClick={() => setShown(i)}>
+              <Icon name={tries < after ? 'lock' : 'open'} size={16} />
+              Indice {i + 1}
+              {tries < after && <span className="sr-only">, dans {after - tries} essais</span>}
+            </button>
+          ))}
+        </div>
         <button type="button" className="hint-tab hint-close" aria-label="Fermer les indices" onClick={() => setShown(undefined)}>
           <Icon name="x" size={18} />
         </button>

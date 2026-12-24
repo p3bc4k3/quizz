@@ -1,3 +1,4 @@
+import { toChildArray } from 'preact'
 import type { ComponentChildren } from 'preact'
 import { Link, useNavigation } from '../lib/router'
 import { Icon } from './Icon'
@@ -15,6 +16,23 @@ export const pill = (count: number, index: number) => `--count:${count};--index:
 
 /** Écran affiché au-dessus de la barre d'onglets. */
 export const TabScreen = ({ children }: { children: ComponentChildren }) => <main className="screen screen-tabs fade-in">{children}</main>
+
+interface ChoicesProps {
+  legend: string
+  /** Rang du choix actif, où glisse le contour coloré. */
+  index: number
+  children: ComponentChildren
+}
+
+/** Rangée de choix de même largeur, un seul actif à la fois. */
+export function Choices({ legend, index, children }: ChoicesProps) {
+  return (
+    <fieldset className="choices">
+      <legend>{legend}</legend>
+      <div style={pill(toChildArray(children).length, index)}>{children}</div>
+    </fieldset>
+  )
+}
 
 /** Barre d'onglets, hors des écrans pour que sa pastille glisse de l'un à l'autre. */
 export function Tabs() {
