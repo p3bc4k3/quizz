@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
 import { ALL_QUESTIONS } from './data/questions'
-import { TECHNIQUES, techniqueName } from './data/techniques'
-import { dailyTechnique } from './lib/guess'
+import { techniqueName } from './data/techniques'
+import { dailyTechnique, namesOf } from './lib/guess'
 
 const user = userEvent.setup()
 const click = (name: RegExp) => user.click(screen.getByRole('button', { name }))
@@ -161,25 +161,25 @@ it.each(['/quiz', '/result', '/inconnue'])('ramène %s à l’accueil sans parti
 
 async function guess(id: string) {
   await user.type(screen.getByRole('textbox', { name: /Nom de la technique/ }), id)
-  await user.click(screen.getAllByRole('button', { name: techniqueName(id) })[0]!)
+  await user.click(screen.getAllByRole('button', { name: new RegExp(`^${techniqueName(id)}(?!-)`) })[0]!)
 }
 
 it('devine la technique du jour par indices, et la retrouve après un rechargement', async () => {
   const target = dailyTechnique('indices')
-  const wrong = TECHNIQUES.filter(t => t.id !== target.id).slice(0, 4)
+  const wrong = namesOf('tout').filter(t => t.id !== target.id).slice(0, 4)
   open('/')
   await follow(/Par indices/)
   await guess(wrong[0]!.id)
   expect(document.querySelectorAll('.guess')).toHaveLength(1)
   expect(document.querySelectorAll('.clue')).toHaveLength(4)
-  expect(screen.getByText('Indice dans 3 essais')).toBeTruthy()
+  expect(screen.getByText('Indice dans 1 essai')).toBeTruthy()
   cleanup()
   open('/devine?mode=indices')
   expect(document.querySelectorAll('.guess')).toHaveLength(1)
   for (const t of wrong.slice(1)) await guess(t.id)
   expect(screen.queryByText('Indice 1')).toBeNull() // l'indice attend qu'on le demande
   await click(/Voir un indice/)
-  expect(screen.getByRole('button', { name: /Indice 2/ })).toHaveProperty('disabled', true)
+  expect(screen.getByRole('button', { name: /Indice 3/ })).toHaveProperty('disabled', true)
   await guess(target.id)
   expect(await screen.findByRole('heading', { name: 'Victoire !' }, { timeout: 3000 })).toBeTruthy()
   expect(screen.getByText(/Tu as deviné/).textContent).toContain(`${techniqueName(target.id)} en 5 essais`)
@@ -188,19 +188,33 @@ it('devine la technique du jour par indices, et la retrouve après un rechargeme
 it('devine par description jusqu’à trouver, sans jamais donner la réponse, puis joue sans limite', async () => {
   const target = dailyTechnique('description')
   open('/devine?mode=description')
-  expect(screen.getByText(target.description)).toBeTruthy()
-  for (const t of TECHNIQUES.filter(t => t.id !== target.id).slice(0, 10)) await guess(t.id)
-  expect(document.querySelectorAll('.try')).toHaveLength(10)
+  expect(screen.getByText(target.steps[1])).toBeTruthy()
+  const wrong = namesOf('tout').filter(t => t.id !== target.id)
+  for (const t of wrong.slice(0, 3)) await guess(t.id)
+  expect(document.querySelectorAll('.try')).toHaveLength(3)
   expect(document.body.textContent).not.toMatch(/raté|réponse|abandon/i)
   expect(document.body.textContent).not.toContain(techniqueName(target.id))
+  await guess(wrong[3]!.id)
+  expect(document.querySelectorAll('.four button')).toHaveLength(4)
   await guess(target.id)
   await screen.findByRole('heading', { name: 'Victoire !' }, { timeout: 3000 })
   await click(/Jouer sans limite/)
   expect(screen.getByText(/Partie libre/)).toBeTruthy()
   expect(document.querySelectorAll('.try')).toHaveLength(0)
-  expect(screen.queryByText(target.description)).toBeNull()
+  expect(screen.queryByText(target.steps[1])).toBeNull()
   await click(/Revenir à la technique du jour/)
   expect(screen.getByRole('heading', { name: 'Victoire !' })).toBeTruthy()
+})
+
+it('ouvre la liste des techniques sans rien taper, et ajoute les rares en partie libre', async () => {
+  open('/devine?mode=indices')
+  await click(/Voir la liste/)
+  expect(screen.getAllByRole('listitem').length).toBeGreaterThan(40)
+  await click(/Voir la liste/)
+  await click(/Jouer sans limite/)
+  await click(/Ajouter les techniques rares/)
+  await user.type(screen.getByRole('textbox', { name: /Nom de la technique/ }), 'ura-nage')
+  expect(screen.getByRole('button', { name: /^Ura-nage/ })).toBeTruthy()
 })
 
 it('laisse choisir le travail à deviner, et le retient', async () => {
@@ -211,7 +225,7 @@ it('laisse choisir le travail à deviner, et le retient', async () => {
   cleanup()
   open('/devine?mode=description')
   expect(screen.getByRole('link', { name: 'Ne-waza' }).getAttribute('aria-current')).toBe('page')
-  expect(screen.getByText(dailyTechnique('description', 'ne').description)).toBeTruthy()
+  expect(screen.getByText(dailyTechnique('description', 'ne').steps[1])).toBeTruthy()
 })
 
 it('revient en arrière avec le bouton du téléphone', async () => {

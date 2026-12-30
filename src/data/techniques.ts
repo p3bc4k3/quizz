@@ -6,7 +6,8 @@
  * - Groupes du Gokyo (version de 1920) et traductions : https://www.judopourtous.com/Zip/DelpratSebastien/Gokyo.pdf
  * - Katame-no-kata : https://comite75judo.ffjudo.com/uploads/sites/comite75judo/userfiles/fichier/Documents/Katameno-kata.pdf
  * - Mots du travail au sol : https://judocanada.org/wp-content/uploads/2021/10/Lexicon-FR-November-2020.pdf
- * - Descriptions : rédigées pour ce quiz, à faire relire par un enseignant.
+ * - Descriptions : rédigées pour ce quiz, chacune comparée au texte de la classification IJF/Kodokan
+ *   https://www.britishjudo.org.uk/wp-content/uploads/2025/11/IJF-Kodokan-Classification-of-Judo.pdf
  */
 export type Family = 'te' | 'koshi' | 'ashi' | 'ma-sutemi' | 'yoko-sutemi' | 'osaekomi' | 'shime' | 'kansetsu'
 
@@ -46,97 +47,405 @@ export interface Technique {
   /** Technique au sol présentée dans le katame-no-kata. */
   kata?: boolean
   meaning: string
-  description: string
+  /** Départ, geste, résultat. « Tu » est celui qui fait la technique. */
+  steps: [string, string, string]
 }
 
-const t = (id: string, family: Family, gokyo: Technique['gokyo'], meaning: string, description: string): Technique =>
-  ({ id, family, gokyo, meaning, description })
+const t = (id: string, family: Family, gokyo: Technique['gokyo'], meaning: string, steps: Technique['steps']): Technique =>
+  ({ id, family, gokyo, meaning, steps })
 const kata = (technique: Technique): Technique => ({ ...technique, kata: true })
 
 export const TECHNIQUES: Technique[] = [
-  t('de-ashi-barai', 'ashi', 1, 'Balayage du pied avancé', 'Ton partenaire avance et va poser son poids sur un pied : juste avant, tu chasses ce pied avec la plante du tien.'),
-  t('hiza-guruma', 'ashi', 1, 'Roue autour du genou', 'Tu poses la plante de ton pied au milieu de sa jambe avant et, avec tes bras, tu le fais tourner autour de ce point.'),
-  t('sasae-tsurikomi-ashi', 'ashi', 1, 'Blocage du pied en soulevant', 'Ta plante de pied arrête le bas de sa jambe, juste au-dessus de la cheville, pendant que tes bras le tirent vers le haut et vers l’avant.'),
-  t('uki-goshi', 'koshi', 1, 'Hanche flottante', 'Ton bras entoure sa taille, ton bassin se colle au sien et tu tournes vivement, sans le charger ni plier beaucoup les jambes.'),
-  t('o-soto-gari', 'ashi', 1, 'Grand fauchage extérieur', 'Tu avances à côté de lui, tu le déséquilibres vers l’arrière et ta jambe emporte sa jambe d’appui par derrière, cuisse contre cuisse.'),
-  t('o-goshi', 'koshi', 1, 'Grande projection de hanche', 'Ton bras entoure sa taille, ton bassin passe largement devant et sous le sien, puis tu tends les jambes pour le soulever et le basculer.'),
-  t('o-uchi-gari', 'ashi', 1, 'Grand fauchage intérieur', 'Face à lui, tu passes une jambe entre les siennes et tu emportes sa jambe en traçant un arc de cercle, pour le faire tomber en arrière.'),
-  t('seoi-nage', 'te', 1, 'Projection en chargeant sur le dos', 'Tu te retournes en gardant tes deux mains sur son judogi, tu passes sous lui, puis tu le fais basculer par-dessus ton épaule.'),
+  t('de-ashi-barai', 'ashi', 1, 'Balayage du pied avancé', [
+    'Ton partenaire avance un pied et va poser son poids dessus.',
+    'La plante de ton pied balaie ce pied, au niveau de la cheville, juste avant l’appui.',
+    'Son pied file et il tombe sur le dos ou le côté.',
+  ]),
+  t('hiza-guruma', 'ashi', 1, 'Roue autour du genou', [
+    'Face à face, tu le tires vers l’avant, en diagonale.',
+    'La plante de ton pied se pose juste sur son genou, sans pousser.',
+    'Tes bras le font tourner autour de ce genou, comme un volant.',
+  ]),
+  t('sasae-tsurikomi-ashi', 'ashi', 1, 'Blocage du pied en soulevant', [
+    'Il avance et s’appuie sur sa jambe avant.',
+    'La plante de ton pied bloque le devant de sa cheville, pendant que tes bras le soulèvent et le tirent.',
+    'Son pied reste sur place et il tombe vers l’avant par-dessus.',
+  ]),
+  t('uki-goshi', 'koshi', 1, 'Hanche flottante', [
+    'Ton bras entoure sa taille.',
+    'Ton bassin s’engage peu, collé au sien, et tu ne le soulèves presque pas.',
+    'C’est la rotation vive de ton buste qui le fait tomber autour de toi.',
+  ]),
+  t('o-soto-gari', 'ashi', 1, 'Grand fauchage extérieur', [
+    'Tu avances à côté de lui et tu pousses son poids sur son talon.',
+    'Ta jambe passe à l’extérieur de la sienne et la fauche par derrière, cuisse contre cuisse.',
+    'Il tombe sur le dos, vers l’arrière.',
+  ]),
+  t('o-goshi', 'koshi', 1, 'Grande projection de hanche', [
+    'Dos tourné, ton bras entoure sa taille.',
+    'Tu plies les jambes et ton bassin passe en entier devant et sous le sien.',
+    'Tu tends les jambes, il décolle et bascule par-dessus ton bassin.',
+  ]),
+  t('o-uchi-gari', 'ashi', 1, 'Grand fauchage intérieur', [
+    'Face à face, tu le pousses vers l’arrière.',
+    'Ta jambe passe entre les siennes et fauche sa jambe opposée avec un large arc de cercle.',
+    'Il tombe sur le dos, vers l’arrière.',
+  ]),
+  t('seoi-nage', 'te', 1, 'Projection en chargeant sur le dos', [
+    'Tes deux mains gardent leur prise : l’une à la manche, l’autre au revers.',
+    'Tu te retournes et tu descends sous lui, ton coude replié sous son aisselle.',
+    'Chargé sur toi, il passe par-dessus ton épaule.',
+  ]),
 
-  t('ko-soto-gari', 'ashi', 2, 'Petit fauchage extérieur', 'Placé sur le côté, tu emportes son talon par derrière avec la plante de ton pied, dans la direction de ses orteils.'),
-  t('ko-uchi-gari', 'ashi', 2, 'Petit fauchage intérieur', 'Ton pied se glisse entre les siens, la plante attrape son talon et l’emporte dans la direction de ses orteils.'),
-  t('koshi-guruma', 'koshi', 2, 'Roue autour de la hanche', 'Ton bras entoure sa nuque, ton bassin traverse largement devant lui et il tourne par-dessus.'),
-  t('tsurikomi-goshi', 'koshi', 2, 'Projection de hanche en tirant et soulevant', 'Ta main au revers le grandit sur la pointe des pieds, tu descends très bas devant lui et il bascule par-dessus tes reins.'),
-  t('okuri-ashi-barai', 'ashi', 2, 'Balayage des deux pieds', 'Vous vous déplacez de côté : quand ses pieds se rapprochent, ta plante de pied chasse l’un vers l’autre et les emporte ensemble.'),
-  t('tai-otoshi', 'te', 2, 'Renversement du corps', 'Dos tourné, tu tends une jambe en travers devant lui sans le toucher avec le bassin, et tes bras le font basculer par-dessus.'),
-  t('harai-goshi', 'koshi', 2, 'Balayage par la hanche', 'Buste collé au sien et bassin engagé, ta jambe tendue chasse les siennes vers l’arrière en frottant l’extérieur de sa cuisse.'),
-  t('uchi-mata', 'ashi', 2, 'Fauchage par l’intérieur de la cuisse', 'Dos tourné, tu lances une jambe entre les siennes et tu la fais monter très haut derrière toi pour le renverser vers l’avant.'),
+  t('ko-soto-gari', 'ashi', 2, 'Petit fauchage extérieur', [
+    'Tu es un peu sur le côté et son poids est sur le talon.',
+    'La plante de ton pied fauche ce talon par derrière et par l’extérieur, au ras du tapis.',
+    'Son pied part vers l’avant et il tombe en arrière.',
+  ]),
+  t('ko-uchi-gari', 'ashi', 2, 'Petit fauchage intérieur', [
+    'Face à face, il a les pieds écartés.',
+    'La plante de ton pied passe entre ses pieds et fauche un talon par l’intérieur, au ras du tapis.',
+    'Son pied glisse vers l’avant et il tombe en arrière.',
+  ]),
+  t('koshi-guruma', 'koshi', 2, 'Roue autour de la hanche', [
+    'Ton bras entoure sa nuque.',
+    'Dos tourné, ton bassin traverse largement devant lui et dépasse de l’autre côté.',
+    'Il roule par-dessus tes reins en faisant un grand tour.',
+  ]),
+  t('tsurikomi-goshi', 'koshi', 2, 'Projection de hanche en tirant et soulevant', [
+    'Tu gardes la manche et le revers, et tu le tires vers le haut.',
+    'Dos tourné, tu descends très bas, puis tu remontes le bassin contre le haut de ses cuisses.',
+    'Il bascule vers l’avant par-dessus tes reins.',
+  ]),
+  t('okuri-ashi-barai', 'ashi', 2, 'Balayage des deux pieds', [
+    'Vous vous déplacez tous les deux de côté, au même rythme.',
+    'Quand ses pieds se rejoignent, la plante de ton pied balaie les deux ensemble.',
+    'Ses deux jambes partent en l’air et il tombe sur le côté ou le dos.',
+  ]),
+  t('tai-otoshi', 'te', 2, 'Renversement du corps', [
+    'Dos tourné, tu gardes un espace entre ton bassin et lui.',
+    'Ta jambe se tend en travers devant ses pieds, comme une barrière posée au sol.',
+    'Tes bras le tirent vers l’avant et vers le bas : il passe par-dessus ta jambe.',
+  ]),
+  t('harai-goshi', 'koshi', 2, 'Balayage par la hanche', [
+    'Dos tourné, tu le colles contre ton bassin, sur une jambe.',
+    'L’arrière de ta cuisse, jambe tendue, balaie le devant de la sienne par l’extérieur.',
+    'Il s’envole vers l’avant par-dessus ton bassin.',
+  ]),
+  t('uchi-mata', 'ashi', 2, 'Fauchage par l’intérieur de la cuisse', [
+    'Dos tourné, tu prends appui sur une seule jambe.',
+    'Ton autre jambe monte entre les siennes et soulève l’intérieur de sa cuisse.',
+    'Penché vers l’avant, il bascule par-dessus ta jambe levée.',
+  ]),
 
-  t('ko-soto-gake', 'ashi', 3, 'Petit accrochage extérieur', 'Ta jambe crochète son talon par derrière et reste en place : c’est le poids de ton corps qui le renverse en arrière.'),
-  t('tsuri-goshi', 'koshi', 3, 'Hanche soulevée', 'Tu attrapes sa ceinture dans le dos et tu t’en sers pour le hisser et le faire basculer sur ton bassin.'),
-  t('yoko-otoshi', 'yoko-sutemi', 3, 'Renversement latéral', 'Tu te laisses tomber sur le flanc, une jambe allongée au sol contre l’extérieur de son pied, et ton poids l’entraîne dans la même direction.'),
-  t('ashi-guruma', 'ashi', 3, 'Roue autour de la jambe', 'Dos tourné, tu places ta jambe tendue en travers, à la hauteur de son genou, et tu le fais tourner par-dessus sans contact du bassin.'),
-  t('hane-goshi', 'koshi', 3, 'Hanche sautée', 'Buste contre buste, ta jambe pliée se plaque contre la sienne et le fait bondir vers le haut, puis par-dessus ton bassin.'),
-  t('harai-tsurikomi-ashi', 'ashi', 3, 'Balayage du pied en soulevant', 'Au moment où il recule une jambe, ta plante de pied en chasse le bas pendant que tes bras le hissent vers l’avant.'),
-  t('tomoe-nage', 'ma-sutemi', 3, 'Projection en cercle', 'Tu te laisses tomber sur le dos, un pied posé sur son ventre, et tu le fais passer par-dessus ta tête.'),
-  t('kata-guruma', 'te', 3, 'Roue autour des épaules', 'Tu te baisses, tu le charges en travers derrière ta nuque, puis tu le fais basculer de l’autre côté.'),
+  t('ko-soto-gake', 'ashi', 3, 'Petit accrochage extérieur', [
+    'Tu l’appuies sur ses talons, en restant collé à lui.',
+    'Ton pied crochète sa cheville par derrière et reste accroché, sans faucher.',
+    'Tu pousses avec tout ton corps et il tombe en arrière.',
+  ]),
+  t('tsuri-goshi', 'koshi', 3, 'Hanche soulevée', [
+    'Ta main attrape sa ceinture dans son dos, par-dessus ou par-dessous son bras.',
+    'Tu le hisses par la ceinture sur ton bassin.',
+    'Il bascule vers l’avant par-dessus tes reins.',
+  ]),
+  t('yoko-otoshi', 'yoko-sutemi', 3, 'Renversement latéral', [
+    'Tu déplaces son poids sur le côté.',
+    'Tu glisses une jambe à l’extérieur de son pied et tu te laisses tomber sur le flanc.',
+    'Il tombe de côté, dans la même direction que toi.',
+  ]),
+  t('ashi-guruma', 'ashi', 3, 'Roue autour de la jambe', [
+    'Dos tourné, tu le tires vers l’avant, ton bassin loin du sien.',
+    'Le bas de ta jambe tendue barre son genou, sans balayer.',
+    'Il fait un grand tour autour de ta jambe.',
+  ]),
+  t('hane-goshi', 'koshi', 3, 'Hanche sautée', [
+    'Dos tourné, tu le colles contre ton côté.',
+    'Ta jambe repliée se plaque contre la sienne et bondit vers le haut avec ton bassin, comme un ressort.',
+    'Il est propulsé en l’air et passe par-dessus ton bassin.',
+  ]),
+  t('harai-tsurikomi-ashi', 'ashi', 3, 'Balayage du pied en soulevant', [
+    'Il recule une jambe et tu le hisses vers l’avant.',
+    'La plante de ton pied balaie le devant de sa cheville, alors que son pied se déleste.',
+    'Sa jambe part en arrière et il tombe vers l’avant.',
+  ]),
+  t('tomoe-nage', 'ma-sutemi', 3, 'Projection en cercle', [
+    'Tu le tires vers l’avant et tu te laisses tomber sur le dos, sous lui.',
+    'Ton pied se pose sur le bas de son ventre et tu tends la jambe.',
+    'Il passe par-dessus ta tête et retombe derrière toi.',
+  ]),
+  t('kata-guruma', 'te', 3, 'Roue autour des épaules', [
+    'Tu le tires vers l’avant et tu te baisses sous lui.',
+    'Tu le charges en travers de ta nuque, un bras autour de sa jambe.',
+    'Il bascule de l’autre côté de ta tête.',
+  ]),
 
-  t('sumi-gaeshi', 'ma-sutemi', 4, 'Renversement dans l’angle', 'Tu te laisses tomber sur le dos, le dessus de ton pied accroché sous l’intérieur de sa cuisse, et tu le lances par-dessus toi.'),
-  t('tani-otoshi', 'yoko-sutemi', 4, 'Chute dans la vallée', 'Tu glisses une jambe allongée derrière ses deux pieds et tu te laisses tomber pour l’entraîner en arrière.'),
-  t('hane-makikomi', 'yoko-sutemi', 4, 'Saut enroulé', 'Ta jambe pliée le fait bondir, puis tu lâches le revers, tu serres son bras contre toi et tu roules au sol avec lui.'),
-  t('sukui-nage', 'te', 4, 'Projection en cuillère', 'Une jambe placée derrière lui, tu le ramasses avec tes bras au niveau des cuisses et tu le renverses en arrière.'),
-  t('utsuri-goshi', 'koshi', 4, 'Hanche déplacée', 'Il t’attaque : tu le soulèves contre toi, tu changes ton bassin de côté pendant qu’il est en l’air et il retombe devant toi.'),
-  t('o-guruma', 'ashi', 4, 'Grande roue', 'Dos tourné, tu places ta jambe tendue en travers, en haut de ses cuisses, et tu le fais tourner largement par-dessus.'),
-  t('soto-makikomi', 'yoko-sutemi', 4, 'Enroulement extérieur', 'Tu lâches le revers, ton bras passe par-dessus le sien et le serre sous ton aisselle, puis tu roules au sol en l’entraînant.'),
-  t('uki-otoshi', 'te', 4, 'Renversement flottant', 'Aucun contact de jambe ni de bassin : tu recules dans son mouvement et la traction de tes bras suffit à le faire basculer vers l’avant.'),
+  t('sumi-gaeshi', 'ma-sutemi', 4, 'Renversement dans l’angle', [
+    'Il est penché vers l’avant et tu te laisses tomber sur le dos.',
+    'Le dessus de ton pied s’accroche derrière son genou ou sous sa cuisse, puis remonte.',
+    'Il roule par-dessus toi et retombe derrière.',
+  ]),
+  t('tani-otoshi', 'yoko-sutemi', 4, 'Chute dans la vallée', [
+    'Tu es sur son côté et tu le déséquilibres vers l’arrière.',
+    'Tu allonges une jambe derrière ses deux pieds et tu te laisses tomber sur le flanc.',
+    'Il tombe en arrière, par-dessus ta jambe.',
+  ]),
+  t('hane-makikomi', 'yoko-sutemi', 4, 'Saut enroulé', [
+    'Ta jambe repliée le fait bondir contre ton bassin.',
+    'Tu lâches le revers et tu enveloppes son bras en continuant de tourner.',
+    'Tu te jettes au sol vers l’avant et il tombe avec toi.',
+  ]),
+  t('sukui-nage', 'te', 4, 'Projection en cuillère', [
+    'Tu te places sur son côté, une jambe derrière lui.',
+    'Tes bras entourent ses cuisses et le ramassent comme une pelle.',
+    'Tu le soulèves et il tombe en arrière.',
+  ]),
+  t('utsuri-goshi', 'koshi', 4, 'Hanche déplacée', [
+    'Il t’attaque avec une projection de hanche et tu le bloques.',
+    'Tu le ceintures, tu le soulèves, et tu fais passer ton bassin de l’autre côté pendant qu’il est en l’air.',
+    'Il retombe sur ton bassin, qui le projette vers l’avant.',
+  ]),
+  t('o-guruma', 'ashi', 4, 'Grande roue', [
+    'Dos tourné, tu le tires vers l’avant, ton bassin loin du sien.',
+    'Ta jambe tendue barre le haut de ses cuisses ou le bas de son ventre.',
+    'Il fait un très grand tour par-dessus ta jambe, qui remonte.',
+  ]),
+  t('soto-makikomi', 'yoko-sutemi', 4, 'Enroulement extérieur', [
+    'Dos tourné, tu lâches le revers.',
+    'Ton bras passe par-dessus le sien et le coince sous ton aisselle.',
+    'Tu roules vers l’avant jusqu’au sol et il s’enroule autour de toi.',
+  ]),
+  t('uki-otoshi', 'te', 4, 'Renversement flottant', [
+    'Il avance vers toi et tu recules dans son mouvement.',
+    'Seuls tes bras agissent : ils le tirent vers l’avant, puis fortement vers le bas.',
+    'Il fait un tour dans les airs, sans avoir touché ta jambe ni ton bassin.',
+  ]),
 
-  t('o-soto-guruma', 'ashi', 5, 'Grande roue extérieure', 'Tu avances à côté de lui et ta jambe passe derrière ses deux jambes à la fois, pour le renverser en arrière par-dessus.'),
-  t('uki-waza', 'yoko-sutemi', 5, 'Technique flottante', 'Tu te laisses tomber sur le flanc, une jambe allongée pour barrer l’extérieur de son pied, et ta traction le fait rouler en diagonale vers l’avant.'),
-  t('yoko-wakare', 'yoko-sutemi', 5, 'Séparation latérale', 'Tu te couches sur le flanc devant lui, les deux jambes allongées en travers de ses pieds, et il roule par-dessus ton corps.'),
-  t('yoko-guruma', 'yoko-sutemi', 5, 'Roue latérale', 'Souvent en réponse à son attaque : tu l’enlaces, tu glisses une jambe entre les siennes et tu te jettes sur le flanc pour le faire tourner par-dessus toi.'),
-  t('ushiro-goshi', 'koshi', 5, 'Projection de hanche par l’arrière', 'Il t’attaque en te tournant le dos : tu l’enlaces, tu le soulèves d’une poussée du bassin, puis tu te retires pour qu’il tombe devant toi.'),
-  t('ura-nage', 'ma-sutemi', 5, 'Projection sur l’arrière', 'Tu serres son buste dans tes bras, tu le soulèves et tu te laisses tomber sur le dos pour le lancer par-dessus ton épaule.'),
-  t('sumi-otoshi', 'te', 5, 'Chute dans l’angle', 'Aucun contact de jambe ni de bassin : tu avances et tes bras le font tomber en diagonale arrière, sur un seul talon.'),
-  t('yoko-gake', 'yoko-sutemi', 5, 'Accrochage latéral', 'Ta plante de pied pousse sa cheville par l’extérieur pendant que tu te laisses tomber sur le flanc : ses appuis glissent.'),
+  t('o-soto-guruma', 'ashi', 5, 'Grande roue extérieure', [
+    'Tu avances à côté de lui et tu le déséquilibres vers l’arrière.',
+    'Ta jambe tendue passe derrière ses deux jambes à la fois, à hauteur du genou.',
+    'Il tombe en arrière en tournant par-dessus ta cuisse.',
+  ]),
+  t('uki-waza', 'yoko-sutemi', 5, 'Technique flottante', [
+    'Tu le tires vers l’avant, en diagonale.',
+    'Ta jambe allongée barre l’extérieur de son pied et tu te laisses tomber sur le flanc.',
+    'Il roule par-dessus toi, en diagonale vers l’avant.',
+  ]),
+  t('yoko-wakare', 'yoko-sutemi', 5, 'Séparation latérale', [
+    'Tu le tires vers l’avant et tu te couches en travers devant lui.',
+    'Tes deux jambes sont allongées et barrent ses pieds.',
+    'Il passe par-dessus ton corps couché.',
+  ]),
+  t('yoko-guruma', 'yoko-sutemi', 5, 'Roue latérale', [
+    'Il t’attaque penché en avant et tu entoures sa taille.',
+    'Tu glisses une jambe profondément entre les siennes et tu te jettes sur le flanc.',
+    'Il tourne vers l’avant, par-dessus toi.',
+  ]),
+  t('ushiro-goshi', 'koshi', 5, 'Projection de hanche par l’arrière', [
+    'Il t’attaque en te tournant le dos.',
+    'Tu entoures sa taille par derrière et tu le soulèves d’un coup de bassin.',
+    'Tu t’écartes et il retombe sur le dos, devant toi.',
+  ]),
+  t('ura-nage', 'ma-sutemi', 5, 'Projection sur l’arrière', [
+    'Tu es sur son côté et tes deux bras serrent sa taille.',
+    'Tu le soulèves contre toi et tu te laisses tomber en arrière.',
+    'Il passe par-dessus ton épaule et tombe sur le dos.',
+  ]),
+  t('sumi-otoshi', 'te', 5, 'Chute dans l’angle', [
+    'Tu avances près de l’extérieur de son pied.',
+    'Seuls tes bras et ton déplacement agissent : ils le poussent vers son coin arrière.',
+    'Il tombe en arrière en diagonale, sans avoir touché ta jambe ni ton bassin.',
+  ]),
+  t('yoko-gake', 'yoko-sutemi', 5, 'Accrochage latéral', [
+    'Tu portes son poids sur un seul pied, vers l’avant et le côté.',
+    'La plante de ton pied pousse cette cheville et tu te laisses tomber sur le flanc.',
+    'Son pied glisse et vous tombez tous les deux du même côté.',
+  ]),
 
-  t('ippon-seoi-nage', 'te', undefined, 'Projection sur le dos en saisissant un bras', 'Tu lâches le revers, tu coinces le haut de son bras dans le creux de ton coude, tu te retournes et tu le fais basculer par-dessus ton épaule.'),
-  t('sode-tsurikomi-goshi', 'koshi', undefined, 'Hanche tirée et soulevée par la manche', 'Tu lèves très haut le bras que tu tiens au poignet du judogi, tu te retournes en dessous et il bascule sur ton bassin.'),
-  t('yama-arashi', 'te', undefined, 'Tempête sur la montagne', 'Tu tiens la manche et le revers du même côté, tu te retournes, et ta jambe chasse les siennes pendant que tes bras l’enroulent vers l’avant.'),
-  t('morote-gari', 'te', undefined, 'Fauchage à deux mains', 'Tu te baisses, tu attrapes ses deux jambes par derrière et tu pousses avec l’épaule pour le faire tomber en arrière.'),
+  t('ippon-seoi-nage', 'te', undefined, 'Projection sur le dos en saisissant un bras', [
+    'Tu gardes la manche et tu lâches le revers.',
+    'Tu te retournes sous lui et ton bras libre coince le haut de son bras dans le pli de ton coude.',
+    'Chargé sur toi, il passe par-dessus ton épaule.',
+  ]),
+  t('sode-tsurikomi-goshi', 'koshi', undefined, 'Hanche tirée et soulevée par la manche', [
+    'Tu tiens le bas de sa veste, au poignet.',
+    'Tu lèves ce bras très haut et tu te retournes dessous, le bassin contre lui.',
+    'Son bras en l’air, il bascule par-dessus tes reins.',
+  ]),
+  t('yama-arashi', 'te', undefined, 'Tempête sur la montagne', [
+    'Ta main du revers est du même côté que ta main de la manche.',
+    'Dos tourné, l’arrière de ta jambe balaie les siennes vers le haut.',
+    'Tes bras l’enroulent et il s’envole vers l’avant.',
+  ]),
+  t('morote-gari', 'te', undefined, 'Fauchage à deux mains', [
+    'Tu te baisses devant lui, l’épaule contre son ventre.',
+    'Tu attrapes ses deux jambes par derrière, au-dessus des genoux, et tu les tires vers toi.',
+    'Il tombe droit en arrière.',
+  ]),
 
-  t('kesa-gatame', 'osaekomi', undefined, 'Contrôle en écharpe', 'Assis contre son flanc, un bras autour de son cou et l’autre qui garde son bras serré contre toi, tu le maintiens sur le dos.'),
-  kata(t('kuzure-kesa-gatame', 'osaekomi', undefined, 'Variante du contrôle en écharpe', 'Assis contre son flanc, tu gardes un de ses bras serré contre toi, mais ton autre bras passe sous son aisselle au lieu d’entourer son cou.')),
-  t('ushiro-kesa-gatame', 'osaekomi', undefined, 'Contrôle en écharpe vers l’arrière', 'Assis contre son épaule, tu regardes vers ses jambes : tu gardes un de ses bras serré contre toi et ton buste pèse sur le sien.'),
-  kata(t('kata-gatame', 'osaekomi', undefined, 'Contrôle par l’épaule', 'Tu enfermes ensemble son cou et l’un de ses bras entre ton bras et ta tête, et tu le maintiens sur le dos.')),
-  kata(t('kami-shiho-gatame', 'osaekomi', undefined, 'Contrôle par le haut en quatre points', 'Placé derrière sa tête, ton buste sur le sien, tes mains tiennent sa ceinture de chaque côté et tu le maintiens sur le dos.')),
-  kata(t('kuzure-kami-shiho-gatame', 'osaekomi', undefined, 'Variante du contrôle par le haut en quatre points', 'Placé derrière sa tête, un peu de biais, tu passes un bras sous l’un des siens pour attraper son col et ton buste le maintient sur le dos.')),
-  kata(t('yoko-shiho-gatame', 'osaekomi', undefined, 'Contrôle latéral par quatre points', 'À plat ventre en travers de son buste, un bras près de sa tête et l’autre entre ses jambes, tu le maintiens sur le dos.')),
-  t('tate-shiho-gatame', 'osaekomi', undefined, 'Contrôle à califourchon par quatre points', 'À cheval sur lui, tes jambes serrent les siennes et ton buste colle au sien pour le maintenir sur le dos.'),
-  t('uki-gatame', 'osaekomi', undefined, 'Contrôle flottant', 'Il se défend contre ta clé de bras : tu gardes son bras contre toi, tu ramènes une jambe par-dessus son buste et tu le maintiens sur le dos, le buste redressé.'),
-  t('ura-gatame', 'osaekomi', undefined, 'Contrôle par l’arrière', 'Tu es toi aussi sur le dos, appuyé sur lui : un bras tient sa tête, l’autre une de ses jambes, et ses épaules restent au tapis.'),
+  t('kesa-gatame', 'osaekomi', undefined, 'Contrôle en écharpe', [
+    'Assis contre son flanc, tu regardes vers sa tête.',
+    'Un bras entoure son cou, l’autre serre son bras contre toi.',
+    'Tes jambes écartées te calent et il reste sur le dos.',
+  ]),
+  kata(t('kuzure-kesa-gatame', 'osaekomi', undefined, 'Variante du contrôle en écharpe', [
+    'Assis contre son flanc, tu regardes vers sa tête.',
+    'Ton bras passe sous son aisselle au lieu d’entourer son cou, l’autre garde son bras.',
+    'Il reste sur le dos, bloqué par ton buste.',
+  ])),
+  t('ushiro-kesa-gatame', 'osaekomi', undefined, 'Contrôle en écharpe vers l’arrière', [
+    'Assis près de son épaule, tu regardes vers ses pieds.',
+    'Tu gardes un de ses bras serré contre toi et ton dos est du côté de sa tête.',
+    'Il reste sur le dos, sous le poids de ton buste.',
+  ]),
+  kata(t('kata-gatame', 'osaekomi', undefined, 'Contrôle par l’épaule', [
+    'Tu es sur son côté, à genoux, ta tête collée contre lui.',
+    'Tes bras enferment ensemble son cou et un de ses bras, et tes mains se rejoignent.',
+    'Il reste sur le dos, son propre bras contre sa joue.',
+  ])),
+  kata(t('kami-shiho-gatame', 'osaekomi', undefined, 'Contrôle par le haut en quatre points', [
+    'Tu es derrière sa tête, ton buste à plat sur le sien.',
+    'Tes deux bras passent sous ses épaules et tes mains tiennent sa ceinture.',
+    'Il reste sur le dos, bloqué par le haut du corps.',
+  ])),
+  kata(t('kuzure-kami-shiho-gatame', 'osaekomi', undefined, 'Variante du contrôle par le haut en quatre points', [
+    'Tu es derrière sa tête, un peu décalé sur le côté.',
+    'Une main tient l’arrière de son col, l’autre tient sa ceinture : ta prise n’est pas la même des deux côtés.',
+    'Il reste sur le dos, sous le poids de ton buste.',
+  ])),
+  kata(t('yoko-shiho-gatame', 'osaekomi', undefined, 'Contrôle latéral par quatre points', [
+    'Tu es à plat ventre en travers de lui : vos corps forment une croix.',
+    'Un bras passe sous sa nuque, l’autre entre ses jambes.',
+    'Il reste sur le dos, bloqué par ton buste.',
+  ])),
+  t('tate-shiho-gatame', 'osaekomi', undefined, 'Contrôle à califourchon par quatre points', [
+    'Tu es à cheval sur lui, face à lui.',
+    'Tes jambes serrent son corps et tu te penches pour coller ton buste au sien.',
+    'Il reste sur le dos, allongé dans le même sens que toi.',
+  ]),
+  t('uki-gatame', 'osaekomi', undefined, 'Contrôle flottant', [
+    'Il serre ses bras pour se défendre contre ta clé de bras.',
+    'Tu te redresses, assis contre lui, et tu gardes son bras, une jambe repliée ou passée sur son cou.',
+    'Il reste sur le dos, alors que tu n’es pas couché sur lui.',
+  ]),
+  t('ura-gatame', 'osaekomi', undefined, 'Contrôle par l’arrière', [
+    'Tu es sur le dos, le regard vers le plafond, posé sur lui.',
+    'Un bras entoure son cou, l’autre entoure une ou deux de ses jambes.',
+    'C’est ton dos qui pèse et l’empêche de se relever.',
+  ]),
 
-  t('nami-juji-jime', 'shime', undefined, 'Étranglement en croix, mains habituelles', 'Face à lui, tes avant-bras se croisent devant son cou et tes deux mains tiennent son col, paumes vers le bas.'),
-  kata(t('gyaku-juji-jime', 'shime', undefined, 'Étranglement en croix, mains inversées', 'Face à lui, tes avant-bras se croisent devant son cou et tes deux mains tiennent son col, paumes vers le haut.')),
-  kata(t('kata-juji-jime', 'shime', undefined, 'Étranglement en demi-croix', 'Face à lui, tes avant-bras se croisent devant son cou : une main tient son col paume vers le haut, l’autre paume vers le bas.')),
-  kata(t('hadaka-jime', 'shime', undefined, 'Étranglement à mains nues', 'Placé dans son dos, tu passes ton avant-bras devant son cou et tu serres avec tes seuls bras, sans utiliser le judogi.')),
-  kata(t('okuri-eri-jime', 'shime', undefined, 'Étranglement par le col glissé', 'Placé dans son dos, une main tire un revers autour de son cou, l’autre passe sous son bras et tire le revers opposé vers le bas.')),
-  kata(t('kataha-jime', 'shime', undefined, 'Étranglement en contrôlant un côté', 'Placé dans son dos, une main tient son revers et ton autre bras soulève le sien, puis se glisse derrière sa nuque.')),
-  t('katate-jime', 'shime', undefined, 'Étranglement à une main', 'Une seule de tes mains tient son col et serre, l’autre sert seulement à le contrôler.'),
-  t('ryote-jime', 'shime', undefined, 'Étranglement à deux mains', 'Face à lui, tes deux mains tiennent chacune un côté de son col et tournent vers son cou, sans croiser les bras.'),
-  t('sode-guruma-jime', 'shime', undefined, 'Étranglement en roue par la manche', 'Un bras derrière sa nuque, tu attrapes ta propre manche et ton autre avant-bras passe devant son cou.'),
-  t('tsukkomi-jime', 'shime', undefined, 'Étranglement en poussant', 'Face à lui, une main tend un de ses revers et l’autre pousse le revers opposé en travers de son cou.'),
-  t('sankaku-jime', 'shime', undefined, 'Étranglement en triangle', 'Tes jambes se referment autour de sa tête et d’un seul de ses bras, un pied coincé derrière ton autre genou.'),
+  t('nami-juji-jime', 'shime', undefined, 'Étranglement en croix, mains habituelles', [
+    'Tu es face à lui, les poignets croisés devant son cou.',
+    'Tes deux mains tiennent son col, pouces à l’intérieur, paumes vers le bas.',
+    'Tu tires et tes avant-bras serrent les deux côtés de son cou.',
+  ]),
+  kata(t('gyaku-juji-jime', 'shime', undefined, 'Étranglement en croix, mains inversées', [
+    'Tu es face à lui, les poignets croisés devant son cou.',
+    'Tes deux mains tiennent son col, doigts à l’intérieur, paumes vers le haut.',
+    'Tu tires et tes avant-bras serrent les deux côtés de son cou.',
+  ])),
+  kata(t('kata-juji-jime', 'shime', undefined, 'Étranglement en demi-croix', [
+    'Tu es face à lui, les poignets croisés devant son cou.',
+    'Tes mains sont différentes : l’une a les doigts à l’intérieur du col, l’autre le pouce.',
+    'Tu tires et tes avant-bras serrent les deux côtés de son cou.',
+  ])),
+  kata(t('hadaka-jime', 'shime', undefined, 'Étranglement à mains nues', [
+    'Tu es dans son dos.',
+    'Ton avant-bras passe devant son cou et tes mains se rejoignent, sans tenir sa veste.',
+    'Tu serres avec tes seuls bras.',
+  ])),
+  kata(t('okuri-eri-jime', 'shime', undefined, 'Étranglement par le col glissé', [
+    'Tu es dans son dos, un bras passé sous son aisselle.',
+    'Une main fait glisser un revers autour de son cou, l’autre tient le revers opposé.',
+    'Tu tires des deux mains et le revers serre son cou.',
+  ])),
+  kata(t('kataha-jime', 'shime', undefined, 'Étranglement en contrôlant un côté', [
+    'Tu es dans son dos et une main tient son revers.',
+    'Ton autre bras passe sous le sien, le soulève, et ta main se glisse derrière sa nuque.',
+    'Un de ses bras est bloqué en l’air et le revers serre son cou.',
+  ])),
+  t('katate-jime', 'shime', undefined, 'Étranglement à une main', [
+    'Tu es sur son côté et tu le contrôles au sol.',
+    'Une seule main tient son col, le pouce à l’intérieur.',
+    'L’avant-bras de cette main appuie sur sa gorge.',
+  ]),
+  t('ryote-jime', 'shime', undefined, 'Étranglement à deux mains', [
+    'Tu es face à lui, sans croiser les bras.',
+    'Chaque main tient un côté de son col, pouce à l’intérieur.',
+    'Tes poings tournent et serrent les deux côtés de son cou.',
+  ]),
+  t('sode-guruma-jime', 'shime', undefined, 'Étranglement en roue par la manche', [
+    'Tu es face à lui, un avant-bras derrière sa nuque.',
+    'La main de ce bras attrape ta propre veste, au poignet de l’autre bras.',
+    'Ton autre avant-bras passe devant sa gorge et les deux tournent autour de son cou.',
+  ]),
+  t('tsukkomi-jime', 'shime', undefined, 'Étranglement en poussant', [
+    'Tu es face à lui et tu tiens ses deux revers.',
+    'Une main garde un revers tendu.',
+    'L’autre pousse le revers opposé contre le côté de son cou, comme un coup de poing lent.',
+  ]),
+  t('sankaku-jime', 'shime', undefined, 'Étranglement en triangle', [
+    'Souvent, tu es sur le dos et il est entre tes jambes.',
+    'Tes jambes enferment sa tête et un seul de ses bras, un pied coincé derrière ton autre genou.',
+    'Tes cuisses serrent son cou.',
+  ]),
 
-  kata(t('ude-garami', 'kansetsu', undefined, 'Enroulement du bras', 'Son coude est plié : une main tient son poignet, l’autre passe dessous et attrape ton propre poignet pour faire levier.')),
-  kata(t('juji-gatame', 'kansetsu', undefined, 'Contrôle en croix', 'Allongé perpendiculairement à lui, tu gardes son bras tendu entre tes cuisses et tu lèves le bassin sous son coude.')),
-  kata(t('ude-gatame', 'kansetsu', undefined, 'Contrôle du bras tendu', 'Son bras est tendu contre ton épaule et tes deux mains appuient ensemble sur son coude.')),
-  kata(t('hiza-gatame', 'kansetsu', undefined, 'Contrôle du bras par le genou', 'Tu gardes son bras tendu serré contre toi et c’est ta jambe pliée, posée sur son coude, qui fait levier.')),
-  t('waki-gatame', 'kansetsu', undefined, 'Contrôle du bras par l’aisselle', 'Tu tiens son poignet et son bras tendu passe sous ton bras : c’est ton flanc qui appuie sur son coude.'),
-  t('hara-gatame', 'kansetsu', undefined, 'Contrôle du bras par le ventre', 'Tu tiens son poignet et tu plaques son bras tendu contre toi : c’est ton abdomen qui appuie sur son coude.'),
-  t('ashi-gatame', 'kansetsu', undefined, 'Contrôle du bras par la jambe', 'Allongé sur le côté près de lui, tu passes toute ta jambe par-dessus son bras tendu pour faire levier sur son coude.'),
-  t('te-gatame', 'kansetsu', undefined, 'Contrôle du bras par les mains', 'Tu contrôles son poignet et tu fais levier sur son coude avec tes seules mains, sans l’aide des jambes ni du buste.'),
-  t('sankaku-gatame', 'kansetsu', undefined, 'Contrôle du bras en triangle', 'Tes jambes se referment autour de sa tête et de l’un de ses bras, puis tu tends ce bras pour faire levier sur son coude.'),
+  kata(t('ude-garami', 'kansetsu', undefined, 'Enroulement du bras', [
+    'Il est sur le dos et son coude est plié.',
+    'Une main tient son poignet, ton autre bras passe sous le sien et attrape ton propre poignet.',
+    'Tu fais tourner son bras plié pour contrôler le coude.',
+  ])),
+  kata(t('juji-gatame', 'kansetsu', undefined, 'Contrôle en croix', [
+    'Tu es allongé, perpendiculaire à lui, les jambes par-dessus son buste.',
+    'Son bras tendu est serré entre tes cuisses et tu tiens son poignet.',
+    'Tu lèves le bassin sous son coude.',
+  ])),
+  kata(t('ude-gatame', 'kansetsu', undefined, 'Contrôle du bras tendu', [
+    'Son bras est tendu vers toi, son poignet coincé entre ton épaule et ton cou.',
+    'Tes deux mains se posent ensemble sur son coude.',
+    'Tu ramènes son coude vers toi.',
+  ])),
+  kata(t('hiza-gatame', 'kansetsu', undefined, 'Contrôle du bras par le genou', [
+    'Tu contrôles son bras tendu, serré contre toi.',
+    'Ton genou se pose sur son coude.',
+    'C’est ce genou qui appuie, pas tes mains.',
+  ])),
+  t('waki-gatame', 'kansetsu', undefined, 'Contrôle du bras par l’aisselle', [
+    'Tu es sur son côté et tes deux mains tiennent son poignet.',
+    'Son bras tendu est coincé sous ton aisselle.',
+    'Ton flanc appuie sur son coude, vers le bas.',
+  ]),
+  t('hara-gatame', 'kansetsu', undefined, 'Contrôle du bras par le ventre', [
+    'Tu es sur son côté et tu tiens son poignet.',
+    'Son coude tendu est plaqué contre ton ventre.',
+    'Tu avances le ventre pour appuyer sur le coude.',
+  ]),
+  t('ashi-gatame', 'kansetsu', undefined, 'Contrôle du bras par la jambe', [
+    'Il est à plat ventre et tu es sur son côté.',
+    'Ta jambe crochète son avant-bras.',
+    'Ta jambe tend son bras et contrôle son coude.',
+  ]),
+  t('te-gatame', 'kansetsu', undefined, 'Contrôle du bras par les mains', [
+    'Tu es sur son côté et tu tiens son poignet.',
+    'Ton autre main passe sous son aisselle et attrape son col.',
+    'Tes seuls bras tendent son coude, sans aide des jambes ni du ventre.',
+  ]),
+  t('sankaku-gatame', 'kansetsu', undefined, 'Contrôle du bras en triangle', [
+    'Tes jambes enferment sa tête et un seul de ses bras, un pied coincé derrière ton genou.',
+    'Tes mains tiennent ce bras et le tendent.',
+    'Tu fais levier sur son coude, au lieu de serrer son cou.',
+  ]),
 ]
+
+/** Techniques peu enseignées avant la ceinture marron : jamais technique du jour, proposées à part.
+ *  Repères : https://www.club-judo.fr/ckfinder/userfiles/files/judo_progression_francaise_par_ceintures.pdf
+ *  et les programmes de https://www.ffjudo.com */
+const RARE = [
+  'tsuri-goshi', 'yoko-otoshi', 'hane-makikomi', 'sukui-nage', 'utsuri-goshi',
+  'o-soto-guruma', 'yoko-wakare', 'yoko-guruma', 'ura-nage', 'sumi-otoshi',
+  'yoko-gake', 'yama-arashi', 'morote-gari', 'sode-guruma-jime', 'tsukkomi-jime',
+  'te-gatame',
+]
+export const isRare = ({ id }: Technique) => RARE.includes(id)
 
 export const techniqueName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1)
 export const wordsOf = (id: string) => id.split('-')

@@ -137,15 +137,7 @@ Dans l'espace client OVH → Zone DNS → **Ajouter une entrée** :
 
 ## Logos et assets
 
-Dépose les fichiers logos dans :
-
-```
-public/
-  icons/
-    icon-192.png   ← Logo CD34 carré 192×192 px (PNG)
-    icon-512.png   ← Logo CD34 carré 512×512 px (PNG)
-    favicon.svg    ← Favicon SVG (déjà fourni)
-```
+L'icône du site, un judogi, est dans `public/icons` : `judogi.svg` pour l'onglet, les PNG pour l'installation sur téléphone.
 
 Les figurines sont modélisées en 3D dans [`scripts/figurines`](scripts/figurines/README.md) et le décor de l'accueil dans [`src/ui/Scene.tsx`](src/ui/Scene.tsx).
 Les couleurs sont réunies en haut de [`src/index.css`](src/index.css).
@@ -191,7 +183,7 @@ src/
   data/
     questions/                266 questions, un fichier par thème
     revisionCards.ts          7 fiches de révision
-    techniques.ts             54 techniques : famille, Gokyo, traduction, description
+    techniques.ts             74 techniques : famille, Gokyo, traduction, description
     themes.ts                 Thèmes et ceintures : contenu, couleur, figurine
   lib/                        Tirage, comparaison des techniques, navigation, partage, stockage
   pages/                      Un fichier par écran

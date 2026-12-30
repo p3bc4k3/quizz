@@ -423,7 +423,7 @@ dialog[open] { animation: pop .3s ease-out; }
 .facts { animation: rise .25s ease-out; }
 .results { animation: rise .18s ease-out; }
 .hint-open { animation: wiggle .6s .2s ease-in-out 2; }
-.hint-count, .try.bad { animation: shake .35s ease-out; }
+.hint-count, .try.bad, .try.near { animation: shake .35s ease-out; }
 
 /* ── Partie ─────────────────────────────────── */
 .game { gap: 16px; padding-bottom: 0; }
@@ -599,7 +599,13 @@ dialog[open] { animation: pop .3s ease-out; }
 .results button:hover, .results button:focus-visible { background: var(--card-2); outline: none; }
 .results .note { padding: 12px 16px; }
 .centered { text-align: center; }
-.clue-text { margin: 0; font-size: 18px; line-height: 26px; font-weight: 700; }
+.search .field { padding-right: 60px; }
+.list-open { position: absolute; right: 6px; top: 50%; translate: 0 -50%; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--card-2); }
+.results small { display: block; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--muted); }
+.guess-steps { list-style: none; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 23px; }
+.guess-steps b { display: block; font-size: 13px; line-height: 18px; font-weight: 800; color: var(--accent); }
+.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.four .btn { min-height: 56px; padding-inline: 10px; font-size: 15px; line-height: 18px; text-align: center; }
 .results li:first-child button { background: var(--card-2); }
 .hint-count { align-self: center; padding: 8px 20px; border-radius: 999px; background: var(--card); font-size: 14px; line-height: 20px; font-weight: 800; }
 .hint-open { align-self: center; width: auto; min-height: 46px; padding-inline: 22px; }
@@ -636,6 +642,8 @@ dialog[open] { animation: pop .3s ease-out; }
   background: var(--card); font-size: 14px; line-height: 18px; font-weight: 800; text-align: center;
 }
 .try.good { border-color: var(--good); animation: pop .3s ease-out; }
+.try.near { border-color: var(--near); }
+.try small { display: block; font-size: 12px; line-height: 15px; font-weight: 700; color: var(--near); }
 .try.bad { border-color: var(--bad); }
 .words { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .word { padding: 5px 14px 6px; border-radius: 20px; background: var(--card-2); font-weight: 800; line-height: 20px; text-align: center; }
