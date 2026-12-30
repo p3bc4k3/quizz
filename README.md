@@ -191,7 +191,7 @@ src/
   data/
     questions/                266 questions, un fichier par thème
     revisionCards.ts          7 fiches de révision
-    techniques.ts             54 techniques : famille, Gokyo, traduction, description
+    techniques.ts             74 techniques : famille, Gokyo, traduction, description
     themes.ts                 Thèmes et ceintures : contenu, couleur, figurine
   lib/                        Tirage, comparaison des techniques, navigation, partage, stockage
   pages/                      Un fichier par écran

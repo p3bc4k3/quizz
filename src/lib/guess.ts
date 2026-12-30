@@ -1,4 +1,4 @@
-import { FAMILIES, isGround, TECHNIQUES, techniqueName, wordsOf } from '../data/techniques'
+import { FAMILIES, isGround, isRare, TECHNIQUES, techniqueName, wordsOf } from '../data/techniques'
 import type { Technique } from '../data/techniques'
 import { readStorage, writeStorage } from './storage'
 
@@ -32,6 +32,9 @@ export function bodyPart({ id }: Technique): string {
 
 export const techniquesOf = (scope: Scope): Technique[] =>
   scope === 'tout' ? TECHNIQUES : TECHNIQUES.filter(t => isGround(t) === (scope === 'ne'))
+
+/** Techniques que l'on peut proposer. Les rares n'y sont que si le joueur les demande. */
+export const namesOf = (scope: Scope, rare = false): Technique[] => techniquesOf(scope).filter(t => rare || !isRare(t))
 
 /** Le Gokyo ne range que des projections : au sol, on regarde si la technique est dans le katame-no-kata. */
 export const seriesLabel: Record<Scope, string> = { tout: 'Gokyo, kata', tachi: 'Gokyo', ne: 'Kata' }
@@ -77,13 +80,20 @@ export function compare(guess: Technique, target: Technique, scope: Scope = 'tou
 const simplify = (text: string) =>
   text.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').replace(/barai/g, 'harai').replace(/koshi/g, 'goshi')
 
-/** Techniques dont le nom, ou un mot du nom, commence par le texte tapé. Tirets, espaces et accents ne comptent pas. */
-export function searchTechniques(text: string, excluded: readonly string[] = [], scope: Scope = 'tout'): Technique[] {
+/**
+ * Techniques dont un mot du nom, ou de sa traduction, commence par le texte tapé. Tirets, espaces et accents ne
+ * comptent pas. Sans texte : toute la liste, dans l'ordre alphabétique.
+ */
+export function searchTechniques(text: string, excluded: readonly string[] = [], scope: Scope = 'tout', rare = false): Technique[] {
   const query = simplify(text)
-  if (!query) return []
-  // Rang du mot à partir duquel le texte correspond : 0 pour le début du nom.
-  const rank = ({ id }: Technique) => wordsOf(id).findIndex((_, i, words) => simplify(words.slice(i).join('')).startsWith(query))
-  return techniquesOf(scope).filter(t => !excluded.includes(t.id) && rank(t) >= 0).sort(
+  if (!query && text.trim()) return []
+  // Rang du mot à partir duquel le texte correspond : 0 pour le début du nom, les traductions en dernier.
+  const starts = (words: string[]) => words.findIndex((_, i) => simplify(words.slice(i).join('')).startsWith(query))
+  const rank = ({ id, meaning }: Technique) => {
+    const name = starts(wordsOf(id))
+    return name >= 0 ? name : starts(meaning.split(/[ ’,]+/)) + (starts(meaning.split(/[ ’,]+/)) < 0 ? 0 : 10)
+  }
+  return namesOf(scope, rare).filter(t => !excluded.includes(t.id) && rank(t) >= 0).sort(
     (a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id),
   )
 }
@@ -110,14 +120,14 @@ function seededOrder(length: number, seed: number): number[] {
 
 /** Chaque technique passe une fois avant qu'une autre ne revienne. */
 export function dailyTechnique(mode: GuessMode, scope: Scope = 'tout', day = dayNumber()): Technique {
-  const pool = techniquesOf(scope)
+  const pool = namesOf(scope)
   const cycle = Math.floor(day / pool.length)
   const game = SCOPES.indexOf(scope) * 2 + (mode === 'indices' ? 1 : 2)
   return pool[seededOrder(pool.length, cycle * 6 + game)[day % pool.length]!]!
 }
 
-export function randomTechnique(scope: Scope, except?: string): Technique {
-  const others = techniquesOf(scope).filter(t => t.id !== except)
+export function randomTechnique(scope: Scope, rare = false, except?: string): Technique {
+  const others = namesOf(scope, rare).filter(t => t.id !== except)
   return others[Math.floor(Math.random() * others.length)]!
 }
 
@@ -159,35 +169,56 @@ export interface Hint {
   facts: { label: string; value: string }[]
 }
 
+/** Nombre d'essais avant de pouvoir choisir entre quatre noms : personne ne reste bloqué. */
+export const CHOICE_AFTER: Record<GuessMode, number> = { indices: 7, description: 4 }
+
+/** Quatre noms, dont le bon : d'abord des techniques de la même famille. Toujours les mêmes pour une technique. */
+export function choicesFor(target: Technique, scope: Scope, rare = false): Technique[] {
+  const seed = [...target.id].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7)
+  const others = namesOf(scope, rare).filter(t => t.id !== target.id)
+  const mixed = seededOrder(others.length, seed).map(i => others[i]!)
+  // Même famille d'abord, puis même travail, debout ou au sol.
+  const distance = (t: Technique) => (t.family === target.family ? 0 : isGround(t) === isGround(target) ? 1 : 2)
+  const near = mixed.sort((a, b) => distance(a) - distance(b))
+  return [target, ...near.slice(0, 3)].sort((a, b) => a.id.localeCompare(b.id))
+}
+
 /** Trois indices par partie, que l'on choisit d'ouvrir ou non une fois débloqués. */
 export function hintsFor(mode: GuessMode, target: Technique, scope: Scope = 'tout'): Hint[] {
   const words = wordsOf(target.id)
   const family = { label: 'Famille', value: FAMILIES[target.family].label }
   const firstWord = { label: 'Premier mot', value: techniqueName(words[0]!) }
-  return mode === 'indices'
-    ? [
-        { after: 4, facts: [family] },
-        { after: 6, facts: [{ label: 'Description', value: target.description }] },
-        { after: 8, facts: [firstWord] },
-      ]
-    : [
-        { after: 2, facts: [family, { label: 'Corps', value: bodyPart(target) }] },
-        { after: 3, facts: [{ label: seriesLabel[scope], value: series(target, scope) }, { label: 'Mots', value: String(words.length) }] },
-        { after: 4, facts: [firstWord] },
-      ]
+  const body = { label: 'Corps', value: bodyPart(target) }
+  if (mode === 'indices') {
+    return [
+      { after: 2, facts: [{ label: 'Départ', value: target.steps[0] }] },
+      { after: 4, facts: [{ label: 'Geste', value: target.steps[1] }] },
+      { after: 6, facts: [firstWord] },
+    ]
+  }
+  return [
+    { after: 1, facts: [family, body] },
+    { after: 2, facts: [{ label: seriesLabel[scope], value: series(target, scope) }, { label: 'Mots', value: String(words.length) }] },
+    { after: 3, facts: [firstWord] },
+  ]
 }
+
+/** En description, un essai dit seulement s'il est de la même famille. */
+export const matchOf = (guess: Technique, target: Technique): Match =>
+  guess.id === target.id ? 'good' : guess.family === target.family ? 'near' : 'bad'
 
 const SQUARES: Record<Match, string> = { good: '🟩', near: '🟧', bad: '🟥' }
 
 export function shareText(mode: GuessMode, target: Technique, guesses: string[], daily: boolean, scope: Scope = 'tout'): string {
   const title = daily ? 'Technique du jour' : 'Devine la technique'
   const rows = guesses.map(id => {
-    if (mode === 'description') return id === target.id ? '🟩' : '🟥'
-    return compare(TECHNIQUES.find(t => t.id === id)!, target, scope).map(c => SQUARES[c.match]).join('')
+    const guess = TECHNIQUES.find(t => t.id === id)!
+    if (mode !== 'indices') return SQUARES[matchOf(guess, target)]
+    return compare(guess, target, scope).map(c => SQUARES[c.match]).join('')
   })
   return [
     `🥋 ShareJudo, ${title} (${mode}${{ tout: '', tachi: ', tachi-waza', ne: ', ne-waza' }[scope]})`,
     `Trouvée en ${guesses.length} essai${guesses.length > 1 ? 's' : ''}`,
-    rows.join(mode === 'description' ? '' : '\n'),
+    rows.join(mode === 'indices' ? '\n' : ''),
   ].join('\n')
 }

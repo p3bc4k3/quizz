@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { FAMILIES, TECHNIQUES, techniqueName, wordMeaning, wordsOf } from '../data/techniques'
 import type { Technique } from '../data/techniques'
 import {
-  compare, dailyTechnique, dayNumber, hintsFor, lastScope, loadDaily, randomTechnique, rememberScope, saveDaily, SCOPES, searchTechniques, seriesLabel, shareText, timeToNextDay,
+  CHOICE_AFTER, choicesFor, compare, dailyTechnique, dayNumber, hintsFor, lastScope, loadDaily, matchOf, randomTechnique, rememberScope, saveDaily, SCOPES, searchTechniques, seriesLabel, shareText, timeToNextDay,
 } from '../lib/guess'
 import type { Clue, GuessMode, Hint, Scope } from '../lib/guess'
 import { recordGuess } from '../lib/progress'
@@ -30,13 +30,15 @@ const WIN_DELAY: Record<GuessMode, number> = { indices: 1600, description: 700 }
 /** /devine?mode=indices ou description, &travail=tout, tachi ou ne */
 export function GuessPage() {
   const params = useSearchParams()
-  const mode: GuessMode = params.get('mode') === 'description' ? 'description' : 'indices'
+  const mode: GuessMode = MODES.find(m => m.id === params.get('mode'))?.id ?? 'indices'
   const scope = SCOPES.find(s => s === params.get('travail')) ?? lastScope()
   useEffect(() => rememberScope(scope), [scope])
   // Technique libre en cours ; sans elle, on joue la technique du jour.
-  const [free, setFree] = useState<{ game: string; target: Technique }>()
+  const [free, setFree] = useState<{ game: string; target: Technique; rare: boolean }>()
   const game = `${mode}-${scope}`
   const target = free?.game === game ? free.target : undefined
+  const rare = !!target && !!free?.rare
+  const play = (withRare: boolean, current?: string) => setFree({ game, target: randomTechnique(scope, withRare, current), rare: withRare })
 
   return (
     <main className="screen fade-in">
@@ -63,7 +65,9 @@ export function GuessPage() {
         scope={scope}
         target={target ?? dailyTechnique(mode, scope)}
         daily={!target}
-        onNext={current => setFree({ game, target: randomTechnique(scope, current) })}
+        rare={rare}
+        onNext={current => play(rare, current)}
+        onRare={() => play(!rare, target?.id)}
         onDaily={() => setFree(undefined)}
       />
     </main>
@@ -75,11 +79,13 @@ interface RoundProps {
   scope: Scope
   target: Technique
   daily: boolean
+  /** Partie libre avec les techniques peu enseignées. */
+  rare: boolean
   onNext: (currentId: string) => void
 }
 
-function Round({ onDaily, ...round }: RoundProps & { onDaily: () => void }) {
-  const { mode, scope, target, daily, onNext } = round
+function Round({ onDaily, onRare, ...round }: RoundProps & { onDaily: () => void; onRare: () => void }) {
+  const { mode, scope, target, daily, rare, onNext } = round
   const [guesses, setGuesses] = useState(() => (daily ? loadDaily(mode, scope) : []))
   const found = guesses.includes(target.id)
   const [won, setWon] = useState(found)
@@ -103,9 +109,10 @@ function Round({ onDaily, ...round }: RoundProps & { onDaily: () => void }) {
         <Victory {...round} guesses={guesses} gain={gain} />
       ) : (
         <>
-          {mode === 'description' && <blockquote className="card clue-text">{target.description}</blockquote>}
+          {mode === 'description' && <Steps technique={target} />}
           {guesses.length > 0 && <Hints hints={hintsFor(mode, target, scope)} tries={guesses.length} />}
-          {!found && <Search scope={scope} excluded={guesses} onPick={add} />}
+          {!found && <Search scope={scope} rare={rare} excluded={guesses} onPick={add} />}
+          {!found && guesses.length >= CHOICE_AFTER[mode] && <Choices technique={target} {...{ scope, rare, guesses }} onPick={add} />}
         </>
       )}
 
@@ -125,17 +132,48 @@ function Round({ onDaily, ...round }: RoundProps & { onDaily: () => void }) {
           {daily ? 'Jouer sans limite' : 'Revenir à la technique du jour'}
         </button>
       )}
+      {!won && !daily && (
+        <button type="button" className="btn btn-quiet" aria-pressed={rare} onClick={onRare}>
+          {rare ? 'Garder les techniques connues' : 'Ajouter les techniques rares'}
+        </button>
+      )}
     </>
   )
 }
 
-function Search({ scope, excluded, onPick }: { scope: Scope; excluded: string[]; onPick: (id: string) => void }) {
+const STEP_LABELS = ['Départ', 'Geste', 'Résultat']
+
+function Steps({ technique }: { technique: Technique }) {
+  return (
+    <ol className="card guess-steps">
+      {technique.steps.map((step, i) => <li key={step}><b>{STEP_LABELS[i]}</b>{step}</li>)}
+    </ol>
+  )
+}
+
+/** Dernier coup de pouce : quatre noms, dont le bon. */
+function Choices({ technique, scope, rare, guesses, onPick }: { technique: Technique; scope: Scope; rare: boolean; guesses: string[]; onPick: (id: string) => void }) {
+  return (
+    <section className="stack" aria-label="Choisir entre quatre noms">
+      <p className="note centered">Coup de pouce : la technique est l’une de ces quatre.</p>
+      <div className="four">
+        {choicesFor(technique, scope, rare).map(t => (
+          <button key={t.id} type="button" className="btn btn-secondary" disabled={guesses.includes(t.id)} onClick={() => onPick(t.id)}>{techniqueName(t.id)}</button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Search({ scope, rare, excluded, onPick }: { scope: Scope; rare: boolean; excluded: string[]; onPick: (id: string) => void }) {
   const [text, setText] = useState('')
+  const [open, setOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
-  const results = searchTechniques(text, excluded, scope)
+  const results = searchTechniques(text, excluded, scope, rare)
 
   function pick(id: string) {
     setText('')
+    setOpen(false)
     onPick(id)
   }
 
@@ -145,7 +183,7 @@ function Search({ scope, excluded, onPick }: { scope: Scope; excluded: string[];
       role="search"
       onSubmit={e => {
         e.preventDefault()
-        if (results[0]) pick(results[0].id)
+        if (text.trim() && results[0]) pick(results[0].id)
       }}
     >
       <input
@@ -153,14 +191,17 @@ function Search({ scope, excluded, onPick }: { scope: Scope; excluded: string[];
         className="field"
         type="text"
         aria-label="Nom de la technique"
-        placeholder="Tape un nom de technique"
+        placeholder="Tape un nom, ou ouvre la liste"
         autoComplete="off"
         autoCorrect="off"
         spellcheck={false}
         value={text}
         onInput={e => setText(e.currentTarget.value)}
       />
-      {text.trim() && (
+      <button type="button" className="list-open" aria-label="Voir la liste des techniques" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name={open ? 'x' : 'down'} size={20} />
+      </button>
+      {(open || text.trim()) && (
         <ul className="results">
           {results.map(t => (
             <li key={t.id}>
@@ -172,6 +213,7 @@ function Search({ scope, excluded, onPick }: { scope: Scope; excluded: string[];
                 }}
               >
                 {techniqueName(t.id)}
+                <small>{t.meaning}</small>
               </button>
             </li>
           ))}
@@ -222,11 +264,13 @@ function Hints({ hints, tries }: { hints: Hint[]; tries: number }) {
 
 function Tries({ mode, scope, target, guesses }: { mode: GuessMode; scope: Scope; target: Technique; guesses: string[] }) {
   const newestFirst = [...guesses].reverse().map(id => TECHNIQUES.find(t => t.id === id)!)
-  if (mode === 'description') {
+  if (mode !== 'indices') {
     return (
       <ul className="tries" aria-live="polite" aria-label="Techniques essayées">
         {newestFirst.map(t => (
-          <li key={t.id} className={t.id === target.id ? 'try good' : 'try bad'}>{techniqueName(t.id)}</li>
+          <li key={t.id} className={`try ${matchOf(t, target)}`}>
+            <span>{techniqueName(t.id)}{matchOf(t, target) === 'near' && <small>même famille</small>}</span>
+          </li>
         ))}
       </ul>
     )
@@ -275,9 +319,12 @@ function Help({ mode, scope }: { mode: GuessMode; scope: Scope }) {
           <li>Corps : la partie du corps citée dans le nom.</li>
         </ul>
       ) : (
-        <p className="note">Lis la description et retrouve le nom de la technique.</p>
+        <ul className="legend">
+          <li>Lis les trois étapes et retrouve le nom. « Tu » es celui qui fait la technique.</li>
+          <li><span className="dot near"><Icon name="near" size={16} /></span>Même famille que la technique à trouver.</li>
+        </ul>
       )}
-      <p className="note">Tu joues jusqu’à ce que tu trouves, avec autant d’essais que tu veux. Des indices se débloquent en chemin.</p>
+      <p className="note">Tu joues jusqu’à ce que tu trouves, avec autant d’essais que tu veux. Des indices se débloquent en chemin, puis un choix entre quatre noms.</p>
     </section>
   )
 }
@@ -291,7 +338,7 @@ function Victory({ mode, scope, target, daily, guesses, gain, onNext }: RoundPro
   }, [])
   const count = guesses.length
   const family = FAMILIES[target.family]
-  const other = MODES.find(m => m.id !== mode)!
+  const other = MODES[(MODES.findIndex(m => m.id === mode) + 1) % MODES.length]!
   const result = shareText(mode, target, guesses, daily, scope)
 
   return (
@@ -308,7 +355,7 @@ function Victory({ mode, scope, target, daily, guesses, gain, onNext }: RoundPro
             <span key={word} className="word">{word}<small>{wordMeaning(target, word)}</small></span>
           ))}
         </p>
-        <p>{target.description}</p>
+        <p>{target.steps.join(' ')}</p>
         <p className="note">
           {family.label}, {family.meaning}. {target.gokyo ? `Groupe ${target.gokyo} du Gokyo.` : target.kata ? 'Présentée dans le katame-no-kata.' : ''} À travailler avec ton professeur.
         </p>
