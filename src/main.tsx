@@ -14,6 +14,13 @@ registerSW({
       window.location.reload()
     }
   },
+  // Une appli gardée ouverte en arrière-plan ne se recharge jamais d'elle-même : on cherche une nouvelle version
+  // quand le joueur y revient, sauf pendant un quiz, que le rechargement ferait perdre.
+  onRegisteredSW(_url, registration) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && location.pathname !== '/quiz') registration?.update().catch(() => undefined)
+    })
+  },
   onOfflineReady() {
     console.log('Quiz disponible hors-ligne ✓')
   },
